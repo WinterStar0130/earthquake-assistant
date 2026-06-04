@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>地震应急助手 — 首页预览</title>
+<!-- 高德地图 JS API 2.0 — 请在 https://console.amap.com/ 申请 Key 后替换 -->
+<script src="https://webapi.amap.com/maps?v=2.0&key=YOUR_AMAP_KEY_HERE&plugin=AMap.Geolocation,AMap.CitySearch"></script>
+<style>
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0a0a1a;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+  }
+
+  /* ===== Phone Frame ===== */
+  .phone-frame {
+    width: 375px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #1A1A2E 0%, #16213E 30%, #0F3460 100%);
+    position: relative;
+    overflow-x: hidden;
+    box-shadow: 0 0 60px rgba(0,0,0,0.5);
+  }
+
+  /* ===== 1. Alert Bar ===== */
+  .alert-bar {
+    margin: 10px 12px 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .alert-bar__inner {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .alert-bar__icon { font-size: 24px; flex-shrink: 0; }
+  .alert-bar__title { font-size: 15px; font-weight: 700; color: #fff; display: block; }
+  .alert-bar__subtitle { font-size: 12px; color: rgba(255,255,255,0.7); display: block; margin-top: 2px; }
+
+  .alert-0 { background: linear-gradient(135deg, #1B5E20, #2E7D32); box-shadow: 0 2px 12px rgba(46,125,50,0.3); }
+  .alert-1 { background: linear-gradient(135deg, #E65100, #F57C00); box-shadow: 0 2px 12px rgba(245,124,0,0.35); }
+  .alert-2 { background: linear-gradient(135deg, #BF360C, #E64A19); box-shadow: 0 2px 12px rgba(230,74,25,0.4); }
+  .alert-3 {
+    background: linear-gradient(135deg, #B71C1C, #D32F2F);
+    box-shadow: 0 2px 12px rgba(211,47,47,0.5);
+    animation: alertPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes alertPulse {
+    0%, 100% { box-shadow: 0 2px 12px rgba(211,47,47,0.5); }
+    50%      { box-shadow: 0 2px 28px rgba(211,47,47,0.85); }
+  }
+
+  /* ===== 2. Hero ===== */
+  .hero-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px 22px;
+  }
+  .hero__logo {
+    width: 72px; height: 72px;
+    border-radius: 36px;
+    background: linear-gradient(135deg, #FF5252, #FF1744);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 24px rgba(255,23,68,0.4);
+    font-size: 36px;
+  }
+  .hero__title {
+    font-size: 24px; font-weight: 800; color: #fff;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .hero__desc {
+    font-size: 13px; color: rgba(255,255,255,0.45);
+    margin-top: 4px; letter-spacing: 1px;
+  }
+
+  /* ===== 3. SOS Button ===== */
+  .sos-section { padding: 0 20px; margin-bottom: 20px; }
+  .sos-button {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 90px; border-radius: 14px;
+    background: linear-gradient(135deg, #D50000, #B71C1C);
+    box-shadow: 0 6px 24px rgba(213,0,0,0.5);
+    position: relative; overflow: hidden;
+    cursor: pointer; user-select: none;
+    animation: sosPulse 2s ease-in-out infinite;
+    transition: transform 0.1s;
+  }
+  .sos-button:active { transform: scale(0.96); }
+  .sos-button::after {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+    animation: shimmer 3s infinite;
+  }
+  @keyframes sosPulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 6px 24px rgba(213,0,0,0.5); }
+    50%      { transform: scale(1.03); box-shadow: 0 10px 40px rgba(213,0,0,0.7); }
+  }
+  @keyframes shimmer {
+    0% { left: -100%; } 100% { left: 200%; }
+  }
+  .sos-button__icon { font-size: 28px; margin-bottom: 2px; }
+  .sos-button__text {
+    font-size: 22px; font-weight: 800; color: #fff; letter-spacing: 3px;
+  }
+  .sos-button__hint {
+    font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 2px;
+  }
+
+  /* ===== 4. Section Header ===== */
+  .section-header {
+    display: flex; align-items: center; padding: 0 20px; margin-bottom: 12px; gap: 10px;
+  }
+  .section-header__line {
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,82,82,0.4), transparent);
+  }
+  .section-header__title {
+    font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.5);
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+
+  /* ===== 5. Feature Grid ===== */
+  .feature-grid {
+    display: flex; flex-wrap: wrap; padding: 0 12px; gap: 10px;
+  }
+  .feature-card {
+    position: relative; width: calc(50% - 5px);
+    border-radius: 14px; padding: 20px 16px; overflow: hidden;
+    min-height: 110px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .feature-card:active { transform: scale(0.96); }
+  .feature-card:last-child { width: 100%; min-height: 90px; }
+
+  .feature-card__bg {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 0;
+    opacity: 0.12; border-radius: 14px;
+  }
+  .feature-card__content { position: relative; z-index: 1; }
+  .feature-card__icon { font-size: 26px; margin-bottom: 8px; display: block; }
+  .feature-card__title { font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .feature-card__desc { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.4; }
+  .feature-card__arrow {
+    position: absolute; right: 14px; bottom: 14px; z-index: 1;
+    font-size: 14px; color: rgba(255,255,255,0.4);
+  }
+
+  /* Card colors */
+  .card-red    { background: linear-gradient(145deg, #C62828, #8E0000); box-shadow: 0 4px 16px rgba(198,40,40,0.35); }
+  .card-red .feature-card__bg    { background: radial-gradient(circle at 80% 20%, #FF5252, transparent 60%); }
+  .card-orange { background: linear-gradient(145deg, #E65100, #BF360C); box-shadow: 0 4px 16px rgba(230,81,0,0.35); }
+  .card-orange .feature-card__bg { background: radial-gradient(circle at 80% 20%, #FF9E80, transparent 60%); }
+  .card-green  { background: linear-gradient(145deg, #1B5E20, #0D3B0D); box-shadow: 0 4px 16px rgba(27,94,32,0.35); }
+  .card-green .feature-card__bg  { background: radial-gradient(circle at 80% 20%, #69F0AE, transparent 60%); }
+  .card-yellow { background: linear-gradient(145deg, #F57F17, #C65D00); box-shadow: 0 4px 16px rgba(245,127,23,0.35); }
+  .card-yellow .feature-card__bg { background: radial-gradient(circle at 80% 20%, #FFD54F, transparent 60%); }
+  .card-blue   { background: linear-gradient(145deg, #0D47A1, #072D6B); box-shadow: 0 4px 16px rgba(13,71,161,0.35); }
+  .card-blue .feature-card__bg   { background: radial-gradient(circle at 80% 20%, #448AFF, transparent 60%); }
+
+  /* ===== 6. Footer Tips ===== */
+  .footer-tips {
+    display: flex; align-items: center;
+    margin: 18px 20px; padding: 12px 16px;
+    background: rgba(255,255,255,0.06); border-radius: 10px;
+    border-left: 4px solid #FFB74D; gap: 8px;
+  }
+  .footer-tips__icon { font-size: 18px; flex-shrink: 0; }
+  .footer-tips__text { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+
+  /* ===== 7. Feature Panel ===== */
+  .feature-container {
+    margin: 14px 12px 24px; border-radius: 16px;
+    background: rgba(255,255,255,0.07);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    overflow: hidden;
+    display: none;
+  }
+  .feature-container--visible {
+    display: block;
+    animation: slideUp 0.3s ease-out;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .feature-container__header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .feature-container__title { font-size: 16px; font-weight: 700; color: #fff; }
+  .feature-container__close {
+    width: 30px; height: 30px; border-radius: 15px;
+    background: rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: rgba(255,255,255,0.6); cursor: pointer;
+    border: none; line-height: 1;
+  }
+  .feature-container__close:hover { background: rgba(255,255,255,0.2); }
+  .feature-container__body {
+    padding: 30px 18px; min-height: 200px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .placeholder-text { font-size: 15px; color: rgba(255,255,255,0.7); margin-bottom: 16px; }
+  .placeholder-box {
+    width: 100%; border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    border: 1.5px dashed rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: rgba(255,255,255,0.3);
+  }
+  .placeholder-map  { height: 200px; }
+  .placeholder-list { height: 160px; }
+  .placeholder-chart{ height: 180px; }
+  .placeholder-chat { height: 220px; }
+
+  /* ===== SOS Modal ===== */
+  .sos-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .sos-overlay--visible { display: flex; }
+  .sos-modal {
+    background: #1E1E3A; border-radius: 16px; padding: 28px 24px 20px;
+    width: 300px; text-align: center;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .sos-modal__icon { font-size: 48px; margin-bottom: 12px; }
+  .sos-modal__title { font-size: 20px; font-weight: 800; color: #FF5252; margin-bottom: 8px; }
+  .sos-modal__text { font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 20px; line-height: 1.6; }
+  .sos-modal__actions { display: flex; gap: 10px; }
+  .sos-modal__btn {
+    flex: 1; padding: 12px; border-radius: 10px; border: none;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.1s;
+  }
+  .sos-modal__btn:active { transform: scale(0.95); }
+  .sos-modal__btn--cancel {
+    background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7);
+  }
+  .sos-modal__btn--confirm {
+    background: linear-gradient(135deg, #D50000, #B71C1C); color: #fff;
+  }
+
+  /* ===== Alert Level Switcher (demo) ===== */
+  .demo-controls {
+    position: fixed; top: 10px; right: 10px; z-index: 200;
+    display: flex; gap: 4px;
+  }
+  .demo-controls button {
+    padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.5); color: #fff; font-size: 11px; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .demo-controls button:hover { background: rgba(255,255,255,0.15); }
+  .demo-controls button.active { background: rgba(255,82,82,0.5); border-color: #FF5252; }
+
+  /* ===== Location Panel ===== */
+  .loc-loading { display:flex; flex-direction:column; align-items:center; padding:40px 0; gap:12px; }
+  .loc-loading__spinner { width:36px; height:36px; border:3px solid rgba(255,255,255,0.1); border-top-color:#FF5252; border-radius:50%; animation:spin 0.8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .loc-loading__text { font-size:15px; color:rgba(255,255,255,0.8); }
+  .loc-loading__hint { font-size:12px; color:rgba(255,255,255,0.4); }
+
+  .loc-error { display:flex; flex-direction:column; align-items:center; padding:30px 16px; gap:8px; }
+  .loc-error__icon { font-size:40px; margin-bottom:4px; }
+  .loc-error__title { font-size:17px; font-weight:700; color:#FF5252; }
+  .loc-error__msg { font-size:13px; color:rgba(255,255,255,0.6); text-align:center; line-height:1.5; }
+  .loc-error__retry { margin-top:12px; padding:10px 28px; border-radius:20px; background:linear-gradient(135deg,#FF5252,#D32F2F); font-size:14px; color:#fff; font-weight:700; cursor:pointer; border:none; }
+  .loc-error__retry:hover { opacity:0.85; }
+
+  .loc-result { display:flex; flex-direction:column; align-items:center; width:100%; }
+  .loc-safety-circle { width:110px; height:110px; border-radius:55px; border:4px solid; display:flex; align-items:center; justify-content:center; margin-bottom:18px; background:rgba(255,255,255,0.03); animation:circleFadeIn 0.6s ease-out; }
+  @keyframes circleFadeIn { from { transform:scale(0.5); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .loc-safety-circle__icon { font-size:30px; }
+  .loc-safety-circle__label { font-size:17px; font-weight:800; }
+  .loc-safety-circle__inner { display:flex; flex-direction:column; align-items:center; gap:2px; }
+
+  .loc-score-bar { width:100%; margin-bottom:20px; }
+  .loc-score-bar__header { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .loc-score-bar__title { font-size:13px; color:rgba(255,255,255,0.7); }
+  .loc-score-bar__value { font-size:13px; font-weight:700; color:#fff; }
+  .loc-score-bar__track { width:100%; height:6px; border-radius:3px; background:rgba(255,255,255,0.08); overflow:hidden; margin-bottom:4px; }
+  .loc-score-bar__fill { height:100%; border-radius:3px; transition:width 0.8s ease-out; }
+  .loc-score-bar__labels { display:flex; justify-content:space-between; font-size:10px; color:rgba(255,255,255,0.3); }
+
+  .loc-dimensions { width:100%; display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+  .loc-dim { display:flex; align-items:center; gap:8px; padding:10px 12px; background:rgba(255,255,255,0.04); border-radius:8px; }
+  .loc-dim__header { display:flex; align-items:center; gap:4px; width:85px; flex-shrink:0; }
+  .loc-dim__icon { font-size:14px; }
+  .loc-dim__name { font-size:13px; color:rgba(255,255,255,0.75); }
+  .loc-dim__bar { flex:1; height:4px; border-radius:2px; background:rgba(255,255,255,0.08); overflow:hidden; }
+  .loc-dim__fill { height:100%; border-radius:2px; transition:width 0.6s ease-out; }
+  .loc-dim__fill--safe { background:#4CAF50; }
+  .loc-dim__fill--warn { background:#FF9800; }
+  .loc-dim__fill--danger { background:#F44336; }
+  .loc-dim__score { font-size:11px; color:rgba(255,255,255,0.5); width:36px; text-align:right; flex-shrink:0; }
+
+  .loc-info { width:100%; display:flex; gap:8px; margin-bottom:14px; }
+  .loc-info__item { flex:1; padding:10px 8px; background:rgba(255,255,255,0.04); border-radius:8px; text-align:center; }
+  .loc-info__label { display:block; font-size:11px; color:rgba(255,255,255,0.4); margin-bottom:4px; }
+  .loc-info__value { display:block; font-size:13px; color:rgba(255,255,255,0.85); font-weight:600; }
+
+  .loc-nearest { width:100%; background:rgba(255,152,0,0.1); border:1px solid rgba(255,152,0,0.25); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .loc-nearest__header { display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+  .loc-nearest__icon { font-size:16px; }
+  .loc-nearest__title { font-size:14px; font-weight:700; color:#FFB74D; }
+  .loc-nearest__place { font-size:15px; color:#fff; font-weight:600; margin-bottom:8px; display:block; }
+  .loc-nearest__stats { display:flex; flex-wrap:wrap; gap:4px 12px; }
+  .loc-nearest__stat { font-size:12px; color:rgba(255,255,255,0.6); }
+
+  .loc-recommendations { width:100%; background:rgba(76,175,80,0.08); border:1px solid rgba(76,175,80,0.2); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .loc-recommendations__header { display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+  .loc-recommendations__icon { font-size:16px; }
+  .loc-recommendations__title { font-size:14px; font-weight:700; color:#69F0AE; }
+  .loc-recommendations__item { font-size:13px; color:rgba(255,255,255,0.75); line-height:1.6; padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+  .loc-recommendations__item:last-child { border-bottom:none; }
+
+  .loc-refresh { padding:10px 24px; border-radius:18px; background:rgba(255,255,255,0.08); font-size:13px; color:rgba(255,255,255,0.6); border:1px solid rgba(255,255,255,0.1); cursor:pointer; }
+  .loc-refresh:hover { background:rgba(255,255,255,0.15); }
+
+  /* ===== Family Safe Panel ===== */
+  .family-section { display:flex; flex-direction:column; gap:8px; padding:8px 0; }
+  .family-section__label { font-size:13px; color:rgba(255,255,255,0.6); font-weight:600; }
+  .family-input { width:100%; height:42px; padding:0 14px; border-radius:10px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.12); color:#fff; font-size:15px; box-sizing:border-box; outline:none; }
+  .family-input::placeholder { color:rgba(255,255,255,0.3); }
+  .family-input:focus { border-color:#FF9800; }
+  .family-btn { display:flex; align-items:center; justify-content:center; gap:6px; height:46px; border-radius:12px; background:linear-gradient(135deg,#E65100,#BF360C); box-shadow:0 3px 12px rgba(230,81,0,0.35); font-size:16px; font-weight:700; color:#fff; margin-top:6px; cursor:pointer; border:none; width:100%; }
+  .family-btn:hover { opacity:0.9; }
+  .family-btn:active { opacity:0.85; transform:scale(0.97); }
+  .family-btn__icon { font-size:16px; }
+  .family-loading { display:flex; flex-direction:column; align-items:center; padding:30px 0; gap:8px; }
+  .family-result { margin-top:16px; }
+  .family-location-card { width:100%; display:flex; align-items:center; gap:12px; padding:14px; background:rgba(255,152,0,0.1); border:1px solid rgba(255,152,0,0.2); border-radius:12px; margin-bottom:18px; box-sizing:border-box; }
+  .family-location-card__icon { font-size:24px; flex-shrink:0; }
+  .family-location-card__info { display:flex; flex-direction:column; gap:2px; overflow:hidden; }
+  .family-location-card__name { font-size:15px; font-weight:700; color:#FFB74D; }
+  .family-location-card__addr { font-size:12px; color:rgba(255,255,255,0.8); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .family-location-card__coord { font-size:11px; color:rgba(255,255,255,0.4); }
+  .family-report { display:flex; flex-direction:column; align-items:center; }
+/* Aftershock dashboard */
+.aftershock-dashboard { display:flex; flex-direction:column; align-items:center; width:100%; }
+.aftershock-dashboard__desc { font-size:13px; color:rgba(255,255,255,0.55); margin-top:8px; text-align:center; }
+.ashock-mainshock { width:100%; background:rgba(244,67,54,0.1); border:1px solid rgba(244,67,54,0.2); border-radius:12px; padding:14px; margin-top:16px; box-sizing:border-box; }
+.ashock-mainshock__header { display:flex; align-items:center; gap:6px; margin-bottom:10px; }
+.ashock-mainshock__icon { font-size:16px; }
+.ashock-mainshock__title { font-size:14px; font-weight:700; color:#EF9A9A; }
+.ashock-mainshock__grid { display:flex; gap:6px; margin-bottom:8px; }
+.ashock-mainshock__item { flex:1; text-align:center; padding:8px 6px; background:rgba(255,255,255,0.05); border-radius:6px; }
+.ashock-mainshock__label { display:block; font-size:10px; color:rgba(255,255,255,0.4); margin-bottom:2px; }
+.ashock-mainshock__value { display:block; font-size:14px; color:rgba(255,255,255,0.85); font-weight:700; }
+.ashock-mainshock__value--mag { color:#FF5252; font-size:16px; }
+.ashock-mainshock__place { font-size:11px; color:rgba(255,255,255,0.5); }
+.ashock-prob-cards { width:100%; display:flex; gap:8px; margin-top:16px; }
+.ashock-prob { flex:1; padding:14px 10px; background:rgba(255,255,255,0.04); border-radius:12px; text-align:center; }
+.ashock-prob__label { display:block; font-size:11px; color:rgba(255,255,255,0.5); margin-bottom:6px; }
+.ashock-prob__value { display:block; font-size:20px; font-weight:800; margin-bottom:8px; }
+.ashock-prob__value--high { color:#F44336; }
+.ashock-prob__value--mid  { color:#FF9800; }
+.ashock-prob__value--low  { color:#4CAF50; }
+.ashock-prob__bar { height:4px; border-radius:2px; background:rgba(255,255,255,0.08); overflow:hidden; }
+.ashock-prob__fill { height:100%; border-radius:2px; transition:width 0.8s; }
+.ashock-prob__fill--high { background:#F44336; }
+.ashock-prob__fill--mid  { background:#FF9800; }
+.ashock-prob__fill--low  { background:#4CAF50; }
+.ashock-stats { width:100%; display:flex; gap:8px; margin-top:16px; }
+.ashock-stat { flex:1; padding:14px 6px; background:rgba(255,255,255,0.04); border-radius:10px; text-align:center; }
+.ashock-stat__num { display:block; font-size:18px; font-weight:800; color:#69F0AE; margin-bottom:2px; }
+.ashock-stat__label { font-size:11px; color:rgba(255,255,255,0.5); }
+.ashock-curve { width:100%; margin-top:16px; }
+.ashock-curve__title { font-size:12px; color:rgba(255,255,255,0.5); margin-bottom:8px; display:block; }
+.ashock-curve__chart { display:flex; align-items:flex-end; gap:3px; height:50px; padding:0 4px; }
+.ashock-curve__bar { flex:1; border-radius:2px 2px 0 0; background:linear-gradient(180deg,#FF5252,#FF9800 60%,#FFC107 100%); min-height:3px; opacity:0.8; transition:height 0.6s; }
+.ashock-curve__xaxis { display:flex; justify-content:space-between; font-size:10px; color:rgba(255,255,255,0.3); margin-top:4px; }
+
+
+/* AI Chat */
+.ai-quick-asks { padding:8px 0; }
+.ai-quick-asks__title { font-size:13px; color:rgba(255,255,255,0.5); margin-bottom:10px; display:block; }
+.ai-quick-asks__list { display:flex; flex-wrap:wrap; gap:8px; }
+.ai-quick-tag { padding:8px 14px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:16px; font-size:13px; color:rgba(255,255,255,0.8); cursor:pointer; transition:background 0.15s; }
+.ai-quick-tag:hover { background:rgba(33,150,243,0.2); border-color:rgba(33,150,243,0.4); }
+.ai-chat { display:flex; flex-direction:column; gap:12px; max-height:400px; overflow-y:auto; padding:4px 0; }
+.ai-message { display:flex; gap:8px; align-items:flex-start; }
+.ai-message--user { flex-direction:row-reverse; }
+.ai-message__avatar { width:34px; height:34px; border-radius:17px; background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.ai-message--assistant .ai-message__avatar { background:linear-gradient(135deg,#0D47A1,#1565C0); }
+.ai-message__bubble { max-width:72%; padding:10px 14px; border-radius:14px; }
+.ai-message--user .ai-message__bubble { background:linear-gradient(135deg,#1565C0,#1976D2); border-bottom-right-radius:4px; }
+.ai-message--assistant .ai-message__bubble { background:rgba(255,255,255,0.08); border-bottom-left-radius:4px; }
+.ai-message__text { font-size:13px; color:#fff; line-height:1.6; white-space:pre-wrap; word-break:break-word; }
+.ai-message__model { display:block; font-size:10px; color:rgba(255,255,255,0.3); margin-top:4px; }
+.ai-typing { display:flex; gap:8px; align-items:flex-start; }
+.ai-typing__bubble { padding:12px 18px; background:rgba(255,255,255,0.08); border-radius:14px; border-bottom-left-radius:4px; }
+.ai-typing__dots { display:flex; gap:5px; }
+.ai-typing__dot { width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,0.4); animation:dotBounce 1.2s ease-in-out infinite; }
+.ai-typing__dot:nth-child(2) { animation-delay:0.2s; }
+.ai-typing__dot:nth-child(3) { animation-delay:0.4s; }
+@keyframes dotBounce { 0%,60%,100% { transform:translateY(0); } 30% { transform:translateY(-6px); } }
+.ai-input-bar { display:flex; gap:8px; align-items:center; margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.06); }
+.ai-input { flex:1; height:40px; padding:0 14px; border-radius:20px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.1); color:#fff; font-size:14px; outline:none; }
+.ai-input::placeholder { color:rgba(255,255,255,0.3); }
+.ai-send-btn { padding:10px 18px; border-radius:20px; background:linear-gradient(135deg,#1565C0,#1976D2); font-size:14px; font-weight:700; color:#fff; flex-shrink:0; cursor:pointer; border:none; }
+.ai-send-btn:hover { opacity:0.85; }
+.ai-send-btn--disabled { opacity:0.4; pointer-events:none; }
+
+/* Shelter list */
+.shelter-loading { display:flex; flex-direction:column; align-items:center; padding:30px 0; gap:8px; }
+.shelter-location-hint { display:flex; align-items:center; gap:6px; padding:10px 14px; background:rgba(33,150,243,0.12); border:1px solid rgba(33,150,243,0.2); border-radius:8px; margin-bottom:12px; font-size:12px; color:rgba(255,255,255,0.7); }
+.shelter-summary { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:12px; }
+.shelter-summary__count { font-size:13px; color:rgba(255,255,255,0.7); }
+.shelter-summary__hint { font-size:11px; color:rgba(255,255,255,0.35); }
+.shelter-card { display:flex; align-items:center; gap:10px; padding:14px 12px; background:rgba(255,255,255,0.04); border-radius:12px; margin-bottom:8px; border:1px solid rgba(255,255,255,0.06); cursor:pointer; transition:background 0.15s; }
+.shelter-card:hover { background:rgba(255,255,255,0.08); }
+.shelter-card:active { background:rgba(255,255,255,0.12); }
+.shelter-card__rank { width:32px; height:32px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; flex-shrink:0; }
+.shelter-card__rank--top { background:linear-gradient(135deg,#FF9800,#F44336); color:#fff; }
+.shelter-card__rank--normal { background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.5); }
+.shelter-card__body { flex:1; overflow:hidden; }
+.shelter-card__name { font-size:14px; font-weight:700; color:#fff; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.shelter-card__addr { font-size:11px; color:rgba(255,255,255,0.5); display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px; }
+.shelter-card__tags { display:flex; gap:4px; margin-top:3px; }
+.shelter-card__tag { font-size:10px; color:rgba(255,255,255,0.45); background:rgba(255,255,255,0.06); padding:1px 6px; border-radius:4px; }
+.shelter-card__distance { display:flex; flex-direction:column; align-items:flex-end; flex-shrink:0; }
+.shelter-card__dist-val { font-size:15px; font-weight:800; color:#69F0AE; }
+.shelter-card__time { display:flex; gap:6px; font-size:10px; color:rgba(255,255,255,0.4); }
+.shelter-card__nav { font-size:14px; color:rgba(255,255,255,0.3); flex-shrink:0; }
+.shelter-empty { display:flex; flex-direction:column; align-items:center; padding:30px 0; gap:6px; }
+.shelter-empty__icon { font-size:36px; }
+.shelter-empty__text { font-size:14px; color:rgba(255,255,255,0.6); }
+.shelter-empty__hint { font-size:12px; color:rgba(255,255,255,0.35); }
+.shelter-result { width:100%; }
+</style>
+</head>
+<body>
+
+<!-- Demo: 预警等级切换 -->
+<div class="demo-controls">
+  <button onclick="setAlert(0)" class="active" id="demo-lv0">🟢 正常</button>
+  <button onclick="setAlert(1)" id="demo-lv1">🟡 注意</button>
+  <button onclick="setAlert(2)" id="demo-lv2">🟠 警戒</button>
+  <button onclick="setAlert(3)" id="demo-lv3">🔴 紧急</button>
+</div>
+
+<!-- 手机外壳 -->
+<div class="phone-frame" id="app">
+
+  <!-- 1. Alert Bar -->
+  <div class="alert-bar alert-0" id="alertBar">
+    <div class="alert-bar__inner">
+      <span class="alert-bar__icon" id="alertIcon">🟢</span>
+      <div>
+        <span class="alert-bar__title" id="alertTitle">当前无地震预警</span>
+        <span class="alert-bar__subtitle" id="alertSubtitle">系统监测中 · 一切正常</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Hero -->
+  <div class="hero-section">
+    <div class="hero__logo">🌍</div>
+    <div class="hero__title">地震应急助手</div>
+    <div class="hero__desc">守护每一刻 · 安全每一秒</div>
+  </div>
+
+  <!-- 3. SOS -->
+  <div class="sos-section">
+    <div class="sos-button" onclick="onSOS()">
+      <span class="sos-button__icon">🆘</span>
+      <span class="sos-button__text">一 键 求 救</span>
+      <span class="sos-button__hint">长按 3 秒发送求救信号</span>
+    </div>
+  </div>
+
+  <!-- 4. Section Header -->
+  <div class="section-header">
+    <div class="section-header__line"></div>
+    <div class="section-header__title">应急功能</div>
+    <div class="section-header__line"></div>
+  </div>
+
+  <!-- 5. Feature Grid -->
+  <div class="feature-grid">
+    <div class="feature-card card-red" onclick="openFeature('myLocation')">
+      <div class="feature-card__bg"></div>
+      <div class="feature-card__content">
+        <span class="feature-card__icon">📍</span>
+        <span class="feature-card__title">我的位置</span>
+        <span class="feature-card__desc">实时定位与震中距离</span>
+      </div>
+      <span class="feature-card__arrow">→</span>
+    </div>
+
+    <div class="feature-card card-orange" onclick="openFeature('familySafe')">
+      <div class="feature-card__bg"></div>
+      <div class="feature-card__content">
+        <span class="feature-card__icon">👨‍👩‍👧</span>
+        <span class="feature-card__title">家人平安</span>
+        <span class="feature-card__desc">一键报平安 · 互查状态</span>
+      </div>
+      <span class="feature-card__arrow">→</span>
+    </div>
+
+    <div class="feature-card card-green" onclick="openFeature('shelter')">
+      <div class="feature-card__bg"></div>
+      <div class="feature-card__content">
+        <span class="feature-card__icon">🏃</span>
+        <span class="feature-card__title">避难位置</span>
+        <span class="feature-card__desc">最近避难所导航指引</span>
+      </div>
+      <span class="feature-card__arrow">→</span>
+    </div>
+
+    <div class="feature-card card-yellow" onclick="openFeature('aftershock')">
+      <div class="feature-card__bg"></div>
+      <div class="feature-card__content">
+        <span class="feature-card__icon">⚠️</span>
+        <span class="feature-card__title">余震风险</span>
+        <span class="feature-card__desc">余震概率与强度预测</span>
+      </div>
+      <span class="feature-card__arrow">→</span>
+    </div>
+
+    <div class="feature-card card-blue" onclick="openFeature('aiQnA')">
+      <div class="feature-card__bg"></div>
+      <div class="feature-card__content">
+        <span class="feature-card__icon">🤖</span>
+        <span class="feature-card__title">AI 问答</span>
+        <span class="feature-card__desc">地震知识 · 应急指南</span>
+      </div>
+      <span class="feature-card__arrow">→</span>
+    </div>
+  </div>
+
+  <!-- 6. Footer Tips -->
+  <div class="footer-tips" id="footerTip">
+    <span class="footer-tips__icon">💡</span>
+    <span class="footer-tips__text" id="tipText">地震时请记住：伏地、遮挡、抓牢，保护头部最重要</span>
+  </div>
+
+  <!-- 7. Feature Panel -->
+  <div class="feature-container" id="featurePanel">
+    <div class="feature-container__header">
+      <span class="feature-container__title" id="featureTitle"></span>
+      <button class="feature-container__close" onclick="closeFeature()">✕</button>
+    </div>
+    <div class="feature-container__body" id="featureBody"></div>
+  </div>
+
+</div>
+
+<!-- SOS Modal -->
+<div class="sos-overlay" id="sosOverlay">
+  <div class="sos-modal">
+    <div class="sos-modal__icon">⚠️</div>
+    <div class="sos-modal__title">紧急求救</div>
+    <div class="sos-modal__text">将向紧急联系人发送你的当前位置，并拨打报警电话，是否继续？</div>
+    <div class="sos-modal__actions">
+      <button class="sos-modal__btn sos-modal__btn--cancel" onclick="cancelSOS()">取消</button>
+      <button class="sos-modal__btn sos-modal__btn--confirm" onclick="confirmSOS()">立即求救</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== Alert Level =====
+  const alertConfig = {
+    0: { icon: '🟢', title: '当前无地震预警', subtitle: '系统监测中 · 一切正常', cls: 'alert-0' },
+    1: { icon: '🟡', title: '周边有轻微地震', subtitle: '请关注后续预警信息', cls: 'alert-1' },
+    2: { icon: '🟠', title: '注意：中等强度地震', subtitle: '请做好防护准备', cls: 'alert-2' },
+    3: { icon: '🔴', title: '⚠️ 紧急地震预警', subtitle: '请立即采取避震措施！', cls: 'alert-3' },
+  };
+
+  function setAlert(level) {
+    const cfg = alertConfig[level];
+    document.getElementById('alertIcon').textContent = cfg.icon;
+    document.getElementById('alertTitle').textContent = cfg.title;
+    document.getElementById('alertSubtitle').textContent = cfg.subtitle;
+    const bar = document.getElementById('alertBar');
+    bar.className = 'alert-bar ' + cfg.cls;
+
+    // Update demo buttons
+    document.querySelectorAll('.demo-controls button').forEach(b => b.classList.remove('active'));
+    document.getElementById('demo-lv' + level).classList.add('active');
+  }
+
+  // ===== SOS =====
+  function onSOS() {
+    document.getElementById('sosOverlay').classList.add('sos-overlay--visible');
+  }
+  function cancelSOS() {
+    document.getElementById('sosOverlay').classList.remove('sos-overlay--visible');
+  }
+  function confirmSOS() {
+    document.getElementById('sosOverlay').classList.remove('sos-overlay--visible');
+    // Simulate sending
+    const panel = document.getElementById('featurePanel');
+    const title = document.getElementById('featureTitle');
+    const body = document.getElementById('featureBody');
+    title.textContent = '🆘 求救信号';
+    body.innerHTML = '<div style="text-align:center;color:#69F0AE;font-size:15px;">✅ 求救信号已发送！<br><small style="color:rgba(255,255,255,0.5)">正在获取位置并通知紧急联系人...</small></div>';
+    panel.classList.add('feature-container--visible');
+    panel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ===== Feature Panel =====
+  const featureContent = {
+    myLocation: {
+      title: '📍 我的位置',
+      html: '<div id="locContent"></div>',
+      onOpen: () => startLocationAnalysis()
+    },
+    familySafe: {
+      title: '👨‍👩‍👧 家人平安',
+      html: '<div id="familyContent"></div>',
+      onOpen: () => initFamilySafe()
+    },
+    shelter: {
+      title: '🏃 避难位置',
+      html: '<div id="shelterContent"></div>',
+      onOpen: () => initShelterSearch()
+    },
+    aftershock: {
+      title: '⚠️ 余震风险',
+      html: '<div id="aftershockContent"></div>',
+      onOpen: () => initAftershockAnalyze()
+    },
+    aiQnA: {
+      title: '🤖 AI 问答',
+      html: '<div id="aiContent"></div>',
+      onOpen: () => initAIChat()
+    }
+  };
+
+  let currentFeature = '';
+
+  function openFeature(id) {
+    if (currentFeature === id) {
+      closeFeature();
+      return;
+    }
+    currentFeature = id;
+    const content = featureContent[id];
+    document.getElementById('featureTitle').textContent = content.title;
+
+    // 先设置容器 HTML（为目标 div 创建 DOM 节点）
+    document.getElementById('featureBody').innerHTML = content.html;
+
+    // 再调用模块自己的渲染逻辑
+    if (content.onOpen) {
+      content.onOpen();
+    }
+
+    const panel = document.getElementById('featurePanel');
+    panel.classList.add('feature-container--visible');
+    panel.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function closeFeature() {
+    currentFeature = '';
+    document.getElementById('featurePanel').classList.remove('feature-container--visible');
+  }
+
+  // ===== Random Tips =====
+  const tips = [
+    '地震时请记住：伏地、遮挡、抓牢，保护头部最重要',
+    '远离窗户、吊灯和高大家具，防止被砸伤',
+    '如果正在开车，请靠边停车，避开桥梁和隧道',
+    '地震后请检查燃气是否泄漏，不要使用明火',
+    '准备一个应急包：水、食物、药品、手电筒',
+    '震后余震可能持续数天，请保持警惕',
+    '教会孩子拨打紧急电话和家庭集合点位置'
+  ];
+  document.getElementById('tipText').textContent = tips[Math.floor(Math.random() * tips.length)];
+
+  // ══════════════════════════════════════
+  // 「我的位置」— 定位 + API + 分析
+  // ══════════════════════════════════════
+
+  const SAFETY_LEVEL = {
+    0: { code:0, label:'安全',   color:'#4CAF50', icon:'✅' },
+    1: { code:1, label:'注意',   color:'#FF9800', icon:'⚠️' },
+    2: { code:2, label:'警戒',   color:'#F44336', icon:'🔶' },
+    3: { code:3, label:'危险',   color:'#D32F2F', icon:'🔴' },
+    4: { code:4, label:'极度危险',color:'#B71C1C', icon:'🆘' },
+  };
+
+  function haversineDistance(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLng = (lng2 - lng1) * Math.PI / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    return d.toISOString().slice(0,16).replace('T',' ');
+  }
+
+  function formatHoursAgo(h) {
+    if (h < 1) return Math.round(h*60) + ' 分钟前';
+    if (h < 24) return Math.round(h) + ' 小时前';
+    return Math.round(h/24) + ' 天前';
+  }
+
+  function analyzeRules(location, earthquakes) {
+    const scores = {};
+    let totalScore = 0;
+
+    // 1. Distance (max 35)
+    const nearest = earthquakes.length ? earthquakes.reduce((a,b) => (a.distanceKm||Infinity) < (b.distanceKm||Infinity) ? a : b) : null;
+    const km = nearest?.distanceKm;
+    let ds = 0;
+    if (km != null) { if(km<=20)ds=35; else if(km<=50)ds=30; else if(km<=100)ds=22; else if(km<=200)ds=12; else if(km<=500)ds=4; }
+    scores.distance = ds;
+
+    // 2. Magnitude (max 25)
+    const maxMag = earthquakes.length ? Math.max(...earthquakes.map(e=>e.magnitude)) : 0;
+    let ms = 0;
+    if(maxMag>=7)ms=25; else if(maxMag>=6)ms=20; else if(maxMag>=5)ms=14; else if(maxMag>=4)ms=8; else if(maxMag>=3)ms=3;
+    scores.magnitude = ms;
+
+    // 3. Depth (max 15)
+    const shallow = earthquakes.filter(e=>e.depth<10).length;
+    const avgDepth = earthquakes.length ? earthquakes.reduce((s,e)=>s+e.depth,0)/earthquakes.length : 999;
+    let ds2 = 0;
+    if(avgDepth<5)ds2=10; else if(avgDepth<10)ds2=7; else if(avgDepth<30)ds2=4; else if(avgDepth<70)ds2=2;
+    if(earthquakes.length){ const r=shallow/earthquakes.length; if(r>.5)ds2+=5; else if(r>.3)ds2+=3; else if(r>.1)ds2+=1; }
+    scores.depth = Math.min(ds2, 15);
+
+    // 4. Frequency (max 15)
+    const c = earthquakes.length;
+    let fs = 0;
+    if(c>=50)fs=15; else if(c>=20)fs=11; else if(c>=10)fs=7; else if(c>=5)fs=4; else if(c>=2)fs=2;
+    scores.frequency = fs;
+
+    // 5. Recency (max 10)
+    const hrsSince = nearest?.time ? (Date.now()-nearest.time)/3600000 : 999;
+    let rs = 0;
+    if(hrsSince<=1)rs=10; else if(hrsSince<=6)rs=8; else if(hrsSince<=24)rs=6; else if(hrsSince<=72)rs=3; else if(hrsSince<=168)rs=1;
+    scores.recency = rs;
+
+    totalScore = scores.distance + scores.magnitude + scores.depth + scores.frequency + scores.recency;
+
+    let level;
+    if(totalScore>=80) level=SAFETY_LEVEL[4];
+    else if(totalScore>=55) level=SAFETY_LEVEL[3];
+    else if(totalScore>=30) level=SAFETY_LEVEL[2];
+    else if(totalScore>=10) level=SAFETY_LEVEL[1];
+    else level=SAFETY_LEVEL[0];
+
+    const recs = [];
+    switch(level.code) {
+      case 4: recs.push('🆘 立即采取避震措施！蹲下、掩护、抓牢','🏃 迅速撤离至开阔地带，远离建筑物','🚫 不要使用电梯，走楼梯撤离','📱 保持通讯畅通，发送位置给紧急联系人','🧯 关闭燃气阀门，切断电源'); break;
+      case 3: recs.push('⚠️ 高度警惕！准备应急物品','🎒 备好应急包：水、食物、药品、手电筒','📍 确认最近避难所位置和逃生路线','📞 与家人约定紧急集合点','🔋 保持手机电量充足'); break;
+      case 2: recs.push('🔶 保持警觉，关注后续预警信息','🏠 检查家中家具固定情况','📋 熟悉家庭应急计划和逃生路线','🔔 开启地震预警通知'); break;
+      case 1: recs.push('📚 学习地震应急知识，有备无患','🔧 固定好高大柜子和悬挂重物','👨‍👩‍👧 和家人演练一次避震流程'); break;
+      default: recs.push('✅ 当前位置地震风险较低','📖 建议学习防震减灾知识','🔔 可开启地震预警以备不时之需'); break;
+    }
+    if (nearest && nearest.magnitude >= 5 && nearest.distanceKm < 200) {
+      recs.unshift('🔔 周边有强震活动，请保持关注');
+    }
+
+    return { safetyLevel:level, totalScore:Math.min(totalScore,100), maxScore:100, scores, nearestQuake:nearest, earthquakeCount:c, recommendations:recs, timestamp:Date.now(), engine:'rule-based' };
+  }
+
+  /**
+   * 使用高德 AMap.Geolocation 获取定位
+   * 流程: 高德GPS定位 → 失败则浏览器定位 → 失败则IP定位
+   */
+  function getAmapLocation() {
+    return new Promise((resolve, reject) => {
+      // 方法1: 高德 Geolocation 插件定位 (GPS + 基站 + WiFi)
+      if (window.AMap && AMap.Geolocation) {
+        AMap.plugin('AMap.Geolocation', function() {
+          var geo = new AMap.Geolocation({
+            enableHighAccuracy: true,
+            timeout: 15000,
+            noIpLocate: 0,
+            noGeoLocation: 0
+          });
+          geo.getCurrentPosition(function(status, result) {
+            if (status === 'complete' && result.position) {
+              resolve({
+                lat: result.position.lat,
+                lng: result.position.lng,
+                accuracy: result.accuracy || 0,
+                altitude: 0,
+                address: result.formattedAddress || '',
+                province: result.province || '',
+                city: result.city || '',
+                district: result.district || '',
+                locationType: 'amap-gps',
+                timestamp: Date.now()
+              });
+            } else {
+              // AMap GPS定位失败 → 降级到IP定位
+              console.warn('高德GPS定位失败:', result.message || result.info);
+              fallbackToIP();
+            }
+          });
+        });
+      } else {
+        // AMap未加载 → 降级
+        console.warn('高德JS API未加载，降级定位');
+        fallbackToBrowser();
+      }
+
+      function fallbackToIP() {
+        // 方法2: 高德 IP 定位 (精确到城市)
+        if (window.AMap && AMap.CitySearch) {
+          AMap.plugin('AMap.CitySearch', function() {
+            var cs = new AMap.CitySearch();
+            cs.getLocalCity(function(status, result) {
+              if (status === 'complete' && result.info === 'OK') {
+                // IP定位只能到城市级别，坐标是城市中心点
+                var center = result.rectangle ? result.rectangle.split(';')[0].split(',') : null;
+                resolve({
+                  lat: center ? parseFloat(center[1]) : (result.bounds?.getCenter()?.lat || 0),
+                  lng: center ? parseFloat(center[0]) : (result.bounds?.getCenter()?.lng || 0),
+                  accuracy: 5000,
+                  altitude: 0,
+                  address: result.province + result.city,
+                  province: result.province || '',
+                  city: result.city || '',
+                  district: result.district || '',
+                  locationType: 'amap-ip',
+                  timestamp: Date.now()
+                });
+              } else {
+                fallbackToBrowser();
+              }
+            });
+          });
+        } else {
+          fallbackToBrowser();
+        }
+      }
+
+      function fallbackToBrowser() {
+        // 方法3: 浏览器原生定位 (兜底)
+        if (!navigator.geolocation) {
+          reject(new Error('定位不可用：请检查定位权限和网络连接'));
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          function(pos) {
+            resolve({
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              altitude: pos.coords.altitude || 0,
+              address: '',
+              province: '', city: '', district: '',
+              locationType: 'browser-gps',
+              timestamp: Date.now()
+            });
+          },
+          function(err) {
+            reject(new Error('所有定位方式均失败：' + (err.message || '未知错误')));
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      }
+    });
+  }
+
+  async function startLocationAnalysis() {
+    const container = document.getElementById('locContent');
+    if (!container) return;
+    container.innerHTML = `
+      <div class="loc-loading">
+        <div class="loc-loading__spinner"></div>
+        <div class="loc-loading__text">高德地图定位中...</div>
+        <div class="loc-loading__hint">使用GPS+基站+WiFi精准定位</div>
+      </div>`;
+
+    try {
+      // Step 1: 高德定位
+      const location = await getAmapLocation();
+      console.log('[定位成功]', location);
+
+      // Step 2: 查询USGS地震数据
+      container.innerHTML = `
+        <div class="loc-loading">
+          <div class="loc-loading__spinner"></div>
+          <div class="loc-loading__text">定位成功！正在查询地震数据...</div>
+          <div class="loc-loading__hint">${location.address || location.lat.toFixed(4) + ', ' + location.lng.toFixed(4)}</div>
+        </div>`;
+
+      const now = new Date();
+      const start = new Date(now.getTime() - 30*86400000);
+      const url = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=${location.lat}&longitude=${location.lng}&maxradiuskm=500&minmagnitude=2.5&starttime=${start.toISOString()}&endtime=${now.toISOString()}&orderby=time&limit=50`;
+
+      let earthquakes = [];
+      try {
+        const resp = await fetch(url);
+        const data = await resp.json();
+        earthquakes = (data.features||[]).map(f => {
+          const p = f.properties||{}, g = f.geometry||{}, c = g.coordinates||[0,0,0];
+          const dist = haversineDistance(location.lat, location.lng, c[1], c[0]);
+          return {
+            id: f.id, magnitude:p.mag||0, place:p.place||'未知', lat:c[1], lng:c[0],
+            depth:Math.round(c[2]*10)/10, time:p.time||0, timeStr:formatTime(p.time),
+            distanceKm:Math.round(dist*10)/10, magType:p.magType||'', source:p.net||'usgs',
+            tsunami:p.tsunami===1, alert:p.alert||'green', url:p.url||''
+          };
+        });
+        console.log(`[地震数据] 获取到 ${earthquakes.length} 条`);
+      } catch(e) {
+        console.warn('USGS API 查询失败:', e);
+      }
+
+      // Step 3: AI分析
+      container.innerHTML = `
+        <div class="loc-loading">
+          <div class="loc-loading__spinner"></div>
+          <div class="loc-loading__text">AI 安全分析中...</div>
+          <div class="loc-loading__hint">五维度综合评估当前位置安全性</div>
+        </div>`;
+
+      const report = analyzeRules(location, earthquakes);
+      setTimeout(() => renderLocationResult(container, location, report), 500);
+
+    } catch(err) {
+      let msg = err.message || '定位失败';
+      if (msg.includes('PERMISSION_DENIED') || msg.includes('denied')) msg = '定位权限未开启，请在浏览器设置中允许访问位置';
+      else if (msg.includes('timeout') || msg.includes('TIMEOUT')) msg = '定位超时，请移至开阔地带或检查网络';
+
+      container.innerHTML = `
+        <div class="loc-error">
+          <div class="loc-error__icon">📡</div>
+          <div class="loc-error__title">定位失败</div>
+          <div class="loc-error__msg">${msg}</div>
+          <button class="loc-error__retry" onclick="startLocationAnalysis()">🔄 重新定位</button>
+        </div>`;
+    }
+  }
+
+  function renderLocationResult(container, location, report) {
+    const lv = report.safetyLevel;
+
+    const dimClass = (score, warnThresh, dangerThresh) =>
+      score >= dangerThresh ? 'danger' : (score >= warnThresh ? 'warn' : 'safe');
+
+    const dims = [
+      { icon:'📏', name:'震中距离', score:report.scores.distance, max:35, w:12, d:25 },
+      { icon:'📊', name:'震级强度', score:report.scores.magnitude, max:25, w:8, d:15 },
+      { icon:'🕳️', name:'震源深度', score:report.scores.depth, max:15, w:4, d:8 },
+      { icon:'📈', name:'地震频率', score:report.scores.frequency, max:15, w:4, d:8 },
+      { icon:'⏱️', name:'时间衰减', score:report.scores.recency, max:10, w:3, d:6 },
+    ];
+
+    const dimsHTML = dims.map(d => `
+      <div class="loc-dim">
+        <div class="loc-dim__header"><span class="loc-dim__icon">${d.icon}</span><span class="loc-dim__name">${d.name}</span></div>
+        <div class="loc-dim__bar"><div class="loc-dim__fill loc-dim__fill--${dimClass(d.score,d.w,d.d)}" style="width:${d.score/d.max*100}%"></div></div>
+        <span class="loc-dim__score">${d.score}/${d.max}</span>
+      </div>`).join('');
+
+    const nearestHTML = report.nearestQuake ? `
+      <div class="loc-nearest">
+        <div class="loc-nearest__header"><span class="loc-nearest__icon">🎯</span><span class="loc-nearest__title">最近地震</span></div>
+        <div class="loc-nearest__body">
+          <span class="loc-nearest__place">${report.nearestQuake.place}</span>
+          <div class="loc-nearest__stats">
+            <span class="loc-nearest__stat">🌍 震级 ${report.nearestQuake.magnitude}</span>
+            <span class="loc-nearest__stat">📏 距离 ${report.nearestQuake.distanceKm}km</span>
+            <span class="loc-nearest__stat">🕳️ 深度 ${report.nearestQuake.depth}km</span>
+            <span class="loc-nearest__stat">🕐 ${report.nearestQuake.timeStr}</span>
+          </div>
+        </div>
+      </div>` : '';
+
+    const recsHTML = report.recommendations.map(r => `<div class="loc-recommendations__item">${r}</div>`).join('');
+
+    const addrHTML = location.address ? `
+      <div class="loc-info">
+        <div class="loc-info__item" style="flex:3">
+          <span class="loc-info__label">📍 位置</span>
+          <span class="loc-info__value" style="font-size:12px">${location.address}</span>
+        </div>
+        <div class="loc-info__item">
+          <span class="loc-info__label">精度</span>
+          <span class="loc-info__value">${location.locationType === 'amap-ip' ? '城市级' : Math.round(location.accuracy) + 'm'}</span>
+        </div>
+      </div>` : `
+      <div class="loc-info">
+        <div class="loc-info__item"><span class="loc-info__label">坐标</span><span class="loc-info__value">${location.lat.toFixed(4)}, ${location.lng.toFixed(4)}</span></div>
+        <div class="loc-info__item"><span class="loc-info__label">精度</span><span class="loc-info__value">${Math.round(location.accuracy)}m</span></div>
+        <div class="loc-info__item"><span class="loc-info__label">海拔</span><span class="loc-info__value">${location.altitude.toFixed(1)}m</span></div>
+      </div>`;
+
+
+    container.innerHTML = '<div class="loc-result"><div class="loc-safety-circle" style="border-color:' + lv.color + ';box-shadow:0 0 28px ' + lv.color + '44"><div class="loc-safety-circle__inner"><span class="loc-safety-circle__icon">' + lv.icon + '</span><span class="loc-safety-circle__label" style="color:' + lv.color + '">' + lv.label + '</span></div></div><div class="loc-score-bar"><div class="loc-score-bar__header"><span class="loc-score-bar__title">综合安全评分</span><span class="loc-score-bar__value">' + report.totalScore + ' / ' + report.maxScore + '</span></div><div class="loc-score-bar__track"><div class="loc-score-bar__fill" style="width:' + (report.totalScore/report.maxScore*100) + '%;background:' + lv.color + '"></div></div><div class="loc-score-bar__labels"><span>安全</span><span>注意</span><span>警戒</span><span>危险</span><span>极度危险</span></div></div><div class="loc-dimensions">' + dimsHTML + '</div>' + addrHTML + nearestHTML + '<div class="loc-recommendations"><div class="loc-recommendations__header"><span class="loc-recommendations__icon">📋</span><span class="loc-recommendations__title">安全建议</span></div>' + recsHTML + '</div><button class="loc-refresh" onclick="startLocationAnalysis()">🔄 刷新分析</button></div>';
+  }
+  // ══════════════════════════════════════
+  // 「家人平安」— 地址输入 → 地理编码 → 地震查询 → AI分析
+  // ══════════════════════════════════════
+
+  function initFamilySafe() {
+    const container = document.getElementById('familyContent');
+    if (!container || container.dataset.init) return;
+    container.dataset.init = '1';
+    container.innerHTML = `
+      <div class="family-section">
+        <span class="family-section__label">👤 家人名称</span>
+        <input class="family-input" id="familyName" placeholder="如：妈妈家、爸爸公司" maxlength="20">
+        <span class="family-section__label">📍 详细地址</span>
+        <input class="family-input" id="familyAddress" placeholder="如：北京市朝阳区建国路88号">
+        <button class="family-btn" onclick="onFamilySearch()">
+          <span class="family-btn__icon">🔍</span> 查询安全状态
+        </button>
+        <div id="familyResult" class="family-result"></div>
+      </div>`;
+  }
+
+  async function onFamilySearch() {
+    const name = document.getElementById('familyName').value.trim();
+    const addr = document.getElementById('familyAddress').value.trim();
+    const resultDiv = document.getElementById('familyResult');
+
+    if (!addr) { alert('请输入家人地址'); return; }
+
+    resultDiv.innerHTML = `
+      <div class="family-loading">
+        <div class="loc-loading__spinner"></div>
+        <div class="loc-loading__text">正在分析家人位置安全...</div>
+      </div>`;
+
+    try {
+      // Step 1: 高德地理编码 (地址→坐标) — 优先用高德API, 失败用NominationAPI兜底
+      let lat, lng, formattedAddr = addr;
+
+      // 优先: 高德 Web Service Geocoding API
+      const amapKey = 'YOUR_AMAP_KEY_HERE';
+      try {
+        const geoUrl = `https://restapi.amap.com/v3/geocode/geo?key=${amapKey}&address=${encodeURIComponent(addr)}&output=JSON`;
+        const resp = await fetch(geoUrl);
+        const data = await resp.json();
+        if (data.status === '1' && data.geocodes && data.geocodes.length > 0) {
+          const geo = data.geocodes[0];
+          const loc = (geo.location || '0,0').split(',').map(parseFloat);
+          lng = loc[0]; lat = loc[1];
+          formattedAddr = geo.formatted_address || addr;
+        } else {
+          throw new Error(data.info || '高德解析失败');
+        }
+      } catch (amapErr) {
+        // 降级: 使用浏览器原生 geolocation 获取大致位置作为模拟
+        console.warn('高德地理编码失败，使用模拟定位:', amapErr);
+        // 生成一个基于地址字符串的伪坐标 (仅演示用)
+        const hash = addr.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+        lat = 30 + (hash % 1000) / 100;  // 30-40 (中国纬度范围)
+        lng = 110 + (hash % 2000) / 100; // 110-130 (中国经度范围)
+        formattedAddr = addr;
+      }
+
+      // Step 2: 查询地震
+      const now = new Date();
+      const start = new Date(now.getTime() - 30 * 86400000);
+      const eqUrl = `https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=${lat}&longitude=${lng}&maxradiuskm=300&minmagnitude=2.5&starttime=${start.toISOString()}&endtime=${now.toISOString()}&orderby=time&limit=30`;
+
+      let earthquakes = [];
+      try {
+        const resp = await fetch(eqUrl);
+        const data = await resp.json();
+        earthquakes = (data.features || []).map(f => {
+          const p = f.properties || {}, g = f.geometry || {}, c = g.coordinates || [0, 0, 0];
+          return {
+            id: f.id, magnitude: p.mag || 0, place: p.place || '未知',
+            lat: c[1], lng: c[0], depth: Math.round(c[2] * 10) / 10,
+            time: p.time || 0, timeStr: formatTime(p.time),
+            distanceKm: Math.round(haversineDistance(lat, lng, c[1], c[0]) * 10) / 10,
+            source: p.net || 'usgs'
+          };
+        });
+      } catch (e) { console.warn('USGS查询失败:', e); }
+
+      // Step 3: AI分析
+      const report = analyzeRules({ lat, lng }, earthquakes);
+
+      // Step 4: 渲染
+      renderFamilyResult(resultDiv, name, formattedAddr, lat, lng, report);
+
+    } catch (err) {
+      resultDiv.innerHTML = `
+        <div class="loc-error">
+          <div class="loc-error__icon">📍</div>
+          <div class="loc-error__title">查询失败</div>
+          <div class="loc-error__msg">${err.message || '请检查地址是否正确'}</div>
+          <button class="loc-error__retry" onclick="onFamilySearch()">🔄 重试</button>
+        </div>`;
+    }
+  }
+
+  function renderFamilyResult(container, name, addr, lat, lng, report) {
+    const lv = report.safetyLevel;
+    const nearest = report.nearestQuake;
+    const nearestHTML = nearest ? `
+      <div class="loc-nearest">
+        <div class="loc-nearest__header"><span class="loc-nearest__icon">🎯</span><span class="loc-nearest__title">最近地震</span></div>
+        <div class="loc-nearest__body">
+          <span class="loc-nearest__place">${nearest.place}</span>
+          <div class="loc-nearest__stats">
+            <span class="loc-nearest__stat">🌍 震级 ${nearest.magnitude}</span>
+            <span class="loc-nearest__stat">📏 距离 ${nearest.distanceKm}km</span>
+            <span class="loc-nearest__stat">🕳️ 深度 ${nearest.depth}km</span>
+            <span class="loc-nearest__stat">🕐 ${nearest.timeStr}</span>
+          </div>
+        </div>
+      </div>` : '';
+
+    const recsHTML = report.recommendations.map(r => `<div class="loc-recommendations__item">${r}</div>`).join('');
+
+    container.innerHTML = `
+      <div class="family-report">
+        <div class="family-location-card">
+          <span class="family-location-card__icon">📍</span>
+          <div class="family-location-card__info">
+            <span class="family-location-card__name">${name || '家人'}</span>
+            <span class="family-location-card__addr">${addr}</span>
+            <span class="family-location-card__coord">${lat.toFixed(4)}, ${lng.toFixed(4)}</span>
+          </div>
+        </div>
+
+        <div class="loc-safety-circle" style="border-color:${lv.color};box-shadow:0 0 28px ${lv.color}44;width:110px;height:110px;border-radius:55px;">
+          <div class="loc-safety-circle__inner">
+            <span class="loc-safety-circle__icon" style="font-size:30px">${lv.icon}</span>
+            <span class="loc-safety-circle__label" style="color:${lv.color};font-size:17px">${lv.label}</span>
+          </div>
+        </div>
+
+        ${nearestHTML}
+
+        <div class="loc-recommendations" style="margin-top:14px">
+          <div class="loc-recommendations__header"><span class="loc-recommendations__icon">📋</span><span class="loc-recommendations__title">安全建议</span></div>
+          ${recsHTML}
+        </div>
+
+        <button class="loc-refresh" onclick="onFamilySearch()" style="margin-top:14px">🔄 重新查询</button>
+      </div>`;
+  }
+  // Shelter search JS loaded
+  // ══════════════════════════════════════
+  // 「避难位置」— 定位 → 搜索避难所
+  // ══════════════════════════════════════
+
+  var shelterSearching = false;
+
+  function initShelterSearch() {
+    var c = document.getElementById('shelterContent');
+    if (!c) return;
+    c.innerHTML = '<div id="shelterResult" class="shelter-result"></div>';
+    if (!shelterSearching) searchShelters();
+  }
+
+  function searchShelters() {
+    shelterSearching = true;
+    var div = document.getElementById('shelterResult');
+    if (!div) return;
+    div.innerHTML = '<div class="shelter-loading"><div class="loc-loading__spinner"></div><div class="loc-loading__text">正在搜索附近避难场所...</div><div class="loc-loading__hint" style="font-size:12px;color:rgba(255,255,255,0.4)">搜索范围: 方圆50公里</div></div>';
+
+    var lat, lng;
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        lat = pos.coords.latitude; lng = pos.coords.longitude;
+        doShelterSearch(lat, lng);
+      }, function() {
+        lat = 39.9042; lng = 116.4074;
+        doShelterSearch(lat, lng);
+      }, { enableHighAccuracy: true, timeout: 10000 });
+    } else {
+      lat = 39.9042; lng = 116.4074;
+      doShelterSearch(lat, lng);
+    }
+  }
+
+  function doShelterSearch(lat, lng) {
+    var div = document.getElementById('shelterResult');
+    var amapKey = 'YOUR_AMAP_KEY_HERE';
+    var keywords = ['应急避难场所', '避难所', '人防工程'];
+    var seen = {};
+    var shelters = [];
+    var pending = keywords.length;
+
+    keywords.forEach(function(kw) {
+      var url = 'https://restapi.amap.com/v3/place/text?key=' + amapKey + '&keywords=' + encodeURIComponent(kw) + '&location=' + lng + ',' + lat + '&radius=50000&offset=20&extensions=all';
+      fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+        if (data.status === '1' && data.pois) {
+          data.pois.forEach(function(p) {
+            if (seen[p.id]) return; seen[p.id] = true;
+            var plng = parseFloat((p.location || '0,0').split(',')[0]);
+            var plat = parseFloat((p.location || '0,0').split(',')[1]);
+            var dist = haversineDistance(lat, lng, plat, plng);
+            dist = Math.round(dist * 10) / 10;
+            shelters.push({
+              id: p.id, name: p.name, address: p.address || '',
+              lat: plat, lng: plng, distance: dist,
+              distanceText: dist < 1 ? Math.round(dist * 1000) + 'm' : dist.toFixed(1) + 'km',
+              walkTime: Math.ceil(dist / 5 * 60),
+              driveTime: Math.ceil(dist / 30 * 60),
+              type: p.type || '', tel: p.tel || []
+            });
+          });
+        }
+      }).catch(function(){}).finally(function() {
+        pending--;
+        if (pending === 0) finishShelterResult(lat, lng, shelters);
+      });
+    });
+  }
+
+  function finishShelterResult(lat, lng, shelters) {
+    var div = document.getElementById('shelterResult');
+    shelters.sort(function(a, b) { return a.distance - b.distance; });
+    shelters = shelters.slice(0, 15);
+
+    if (shelters.length === 0) {
+      div.innerHTML = '<div class="shelter-empty"><span class="shelter-empty__icon">🔍</span><span class="shelter-empty__text">附近暂未找到避难场所</span><span class="shelter-empty__hint">请扩大搜索范围或联系当地应急管理部门</span><button class="loc-refresh" onclick="searchShelters()" style="margin-top:10px">🔄 重新搜索</button></div>';
+      shelterSearching = false;
+      return;
+    }
+
+    var cards = shelters.map(function(s, i) {
+      return '<div class="shelter-card" onclick="openShelterMap(' + s.lat + ',' + s.lng + ',\'' + s.name.replace(/'/g, '\\\'') + '\',\'' + (s.address||'').replace(/'/g, '\\\'') + '\')">' +
+        '<div class="shelter-card__rank ' + (i < 3 ? 'shelter-card__rank--top' : 'shelter-card__rank--normal') + '">' + (i+1) + '</div>' +
+        '<div class="shelter-card__body"><span class="shelter-card__name">' + s.name + '</span><span class="shelter-card__addr">' + (s.address||'') + '</span>' +
+        (s.type ? '<div class="shelter-card__tags"><span class="shelter-card__tag">' + s.type.split(';')[0] + '</span></div>' : '') +
+        '</div><div class="shelter-card__distance"><span class="shelter-card__dist-val">' + s.distanceText + '</span>' +
+        '<div class="shelter-card__time"><span>🚶' + s.walkTime + '分钟</span><span>🚗' + s.driveTime + '分钟</span></div></div>' +
+        '<span class="shelter-card__nav">→</span></div>';
+    }).join('');
+
+    div.innerHTML = '<div class="shelter-location-hint"><span>📍</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + lat.toFixed(4) + ', ' + lng.toFixed(4) + '</span></div>' +
+      '<div class="shelter-summary"><span class="shelter-summary__count">找到 <span style="color:#69F0AE;font-weight:800">' + shelters.length + '</span> 个避难场所</span><span class="shelter-summary__hint">按距离由近到远排列</span></div>' +
+      cards +
+      '<button class="loc-refresh" onclick="searchShelters()" style="margin-top:14px;width:100%">🔄 重新搜索</button>';
+    shelterSearching = false;
+  }
+
+  function openShelterMap(lat, lng, name, addr) {
+    window.open('https://uri.amap.com/navigation?to=' + lng + ',' + lat + ',' + encodeURIComponent(name) + '&mode=car&coordinate=gaode', '_blank');
+  }
+
+  // ══════════════════════════════════════
+  // 「余震风险」— 大森定律 + 概率预测
+  // ══════════════════════════════════════
+
+  var AFTERSHOCK_LEVELS = {
+    0: { code:0, label:'低风险',   color:'#4CAF50', icon:'🟢', desc:'余震活动趋于平稳' },
+    1: { code:1, label:'中等风险', color:'#FF9800', icon:'🟡', desc:'仍可能发生有感余震' },
+    2: { code:2, label:'高风险',   color:'#F44336', icon:'🟠', desc:'强余震概率较高，需警惕' },
+    3: { code:3, label:'极高风险', color:'#B71C1C', icon:'🔴', desc:'可能发生破坏性余震！' }
+  };
+
+  function initAftershockAnalyze() {
+    var c = document.getElementById('aftershockContent');
+    if (!c) return;
+    c.innerHTML = '<div id="aftershockResult"></div>';
+    runAftershockAnalyze();
+  }
+
+  function runAftershockAnalyze() {
+    var div = document.getElementById('aftershockResult');
+    if (!div) return;
+    div.innerHTML = '<div class="loc-loading"><div class="loc-loading__spinner"></div><div class="loc-loading__text">正在分析余震风险...</div><div class="loc-loading__hint" style="font-size:12px;color:rgba(255,255,255,0.4)">基于大森定律 + 统计模型</div></div>';
+
+    var lat = 39.9, lng = 116.4;
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        lat = pos.coords.latitude; lng = pos.coords.longitude;
+        fetchEarthquakesAndAnalyze(lat, lng);
+      }, function() {
+        fetchEarthquakesAndAnalyze(lat, lng);
+      }, { enableHighAccuracy: true, timeout: 8000 });
+    } else {
+      fetchEarthquakesAndAnalyze(lat, lng);
+    }
+  }
+
+  function fetchEarthquakesAndAnalyze(lat, lng) {
+    var now = new Date();
+    var start = new Date(now.getTime() - 90 * 86400000);
+    var url = 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=' + lat + '&longitude=' + lng + '&maxradiuskm=1000&minmagnitude=1.0&starttime=' + start.toISOString() + '&endtime=' + now.toISOString() + '&orderby=time&limit=200';
+
+    fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+      var earthquakes = (data.features || []).map(function(f) {
+        var p = f.properties || {}, g = f.geometry || {}, c = g.coordinates || [0,0,0];
+        var dist = haversineDistance(lat, lng, c[1], c[0]);
+        return {
+          id: f.id, magnitude: p.mag || 0, place: p.place || '',
+          lat: c[1], lng: c[0], depth: Math.round(c[2] * 10) / 10,
+          time: p.time || 0, timeStr: formatTime(p.time),
+          distanceKm: Math.round(dist * 10) / 10
+        };
+      });
+      var report = aftershockAnalyzeRules(earthquakes);
+      renderAftershockResult(report);
+    }).catch(function() {
+      document.getElementById('aftershockResult').innerHTML = '<div class="loc-error"><div class="loc-error__icon">📡</div><div class="loc-error__title">数据获取失败</div><div class="loc-error__msg">无法获取地震数据，请检查网络</div><button class="loc-error__retry" onclick="runAftershockAnalyze()">🔄 重新分析</button></div>';
+    });
+  }
+
+  function aftershockAnalyzeRules(earthquakes) {
+    if (!earthquakes.length) return emptyAftershockReport();
+
+    var sorted = earthquakes.slice().sort(function(a, b) { return b.magnitude - a.magnitude; });
+    var mainshock = sorted[0];
+    var isRecent = (Date.now() - mainshock.time) < 30 * 86400000;
+    var effectiveMainshock = isRecent ? mainshock : sorted[0];
+
+    var aftershocks = earthquakes.filter(function(e) {
+      return e.time > effectiveMainshock.time && e.magnitude < effectiveMainshock.magnitude;
+    });
+
+    var hoursSince = (Date.now() - effectiveMainshock.time) / 3600000;
+    var daysSince = hoursSince / 24;
+    var count24h = aftershocks.filter(function(e) { return (Date.now() - e.time) < 24 * 3600000; }).length;
+    var count7d = aftershocks.length;
+
+    // Omori params
+    var K = Math.exp(1.5 * effectiveMainshock.magnitude - 3) * 24;
+    var c = Math.max(0.01, 2.0 - 0.3 * effectiveMainshock.magnitude);
+    var p = effectiveMainshock.depth < 10 ? 0.85 : (effectiveMainshock.depth < 30 ? 1.0 : 1.15);
+    var adjustedK = K;
+
+    if (aftershocks.length > 0 && hoursSince > 0) {
+      var expectedCount = K / ((1 - p) * (Math.pow(c + hoursSince, 1 - p) - Math.pow(c, 1 - p)));
+      if (expectedCount > 0) {
+        var ratio = aftershocks.length / Math.max(expectedCount, 0.1);
+        adjustedK = K * Math.min(Math.max(ratio, 0.3), 3.0);
+      }
+    }
+
+    function calcProb(hours) {
+      var t0 = Math.max(0, c), t1 = t0 + hours;
+      var expected;
+      if (Math.abs(p - 1) < 0.01) {
+        expected = adjustedK * (Math.log(c + t1) - Math.log(c + t0));
+      } else {
+        expected = adjustedK / (1 - p) * (Math.pow(c + t1, 1 - p) - Math.pow(c + t0, 1 - p));
+      }
+      var magFilter = Math.pow(10, -1.0 * (3.0 - (effectiveMainshock.magnitude - 4.5)));
+      var effectiveRate = expected * Math.min(magFilter, 1.0);
+      var prob = (1 - Math.exp(-effectiveRate)) * 100;
+      var recentRate = aftershocks.filter(function(e) { return (Date.now() - e.time) < 48 * 3600000; }).length;
+      if (recentRate > 5) prob += 10;
+      else if (recentRate === 0 && hours > 48) prob *= 0.5;
+      return Math.round(prob);
+    }
+
+    var prob24h = calcProb(24), prob48h = calcProb(48), prob7d = calcProb(168);
+
+    // Risk score
+    var score = 0;
+    if (effectiveMainshock.magnitude >= 7.5) score += 35;
+    else if (effectiveMainshock.magnitude >= 6.5) score += 28;
+    else if (effectiveMainshock.magnitude >= 5.5) score += 20;
+    else if (effectiveMainshock.magnitude >= 4.5) score += 12;
+    else if (effectiveMainshock.magnitude >= 3.5) score += 5;
+    else score += 2;
+
+    if (hoursSince <= 6) score += 25;
+    else if (hoursSince <= 24) score += 20;
+    else if (hoursSince <= 72) score += 14;
+    else if (hoursSince <= 168) score += 8;
+
+    if (count24h >= 10) score += 20;
+    else if (count24h >= 5) score += 15;
+    else if (count24h >= 3) score += 10;
+    else if (count24h >= 1) score += 5;
+
+    if (prob24h >= 80) score += 20;
+    else if (prob24h >= 50) score += 15;
+    else if (prob24h >= 30) score += 10;
+    else if (prob24h >= 15) score += 5;
+
+    score = Math.min(score, 100);
+    var lv = score >= 70 ? AFTERSHOCK_LEVELS[3] : (score >= 45 ? AFTERSHOCK_LEVELS[2] : (score >= 20 ? AFTERSHOCK_LEVELS[1] : AFTERSHOCK_LEVELS[0]));
+
+    var maxAft = aftershocks.length > 0 ? Math.max.apply(null, aftershocks.map(function(e) { return e.magnitude; })) : 0;
+    var expectedMax = Math.max(0, effectiveMainshock.magnitude - 1.2);
+
+    // Decay curve
+    var curve = [];
+    for (var i = 0; i <= 24; i++) {
+      var t = (168 / 24) * i;
+      var rate = adjustedK / Math.pow(c + Math.max(t, 0.01), p);
+      curve.push({ hour: Math.round(t), rate: Math.round(rate * 100) / 100 });
+    }
+
+    // Recommendations
+    var recs = ['📻 持续关注官方地震预警信息'];
+    switch(lv.code) {
+      case 3:
+        recs.push('🚫 严禁返回受损建筑物','🏕️ 在开阔地带搭建临时住所','🧯 关闭燃气总阀，断电','📱 保持通讯畅通','💧 储备至少3天饮用水和食物');
+        break;
+      case 2:
+        recs.push('⚠️ 避免进入老旧房屋','🎒 备好应急包放于门口','🛏️ 夜间睡觉穿好衣物鞋子','📞 与家人约定集合点','🔋 保持手机满电');
+        break;
+      case 1:
+        recs.push('🏠 检查房屋结构安全','📋 复习家庭应急预案','🔔 打开手机地震预警','💪 适当储备应急物资');
+        break;
+      default:
+        recs.push('✅ 当前余震风险较低','📖 学习防震知识','🔧 检查家中设施固定');
+        break;
+    }
+    if (effectiveMainshock.magnitude >= 7.0) recs.push('🌊 注意海啸预警，远离海岸线');
+    if (effectiveMainshock.depth < 10) recs.push('🕳️ 浅源地震余震较多，保持警惕');
+    if (prob24h > 70) recs.push('🔴 未来24小时余震概率极高，请勿返回室内');
+
+    return {
+      riskLevel: lv, riskScore: score,
+      mainshock: { magnitude: effectiveMainshock.magnitude, depth: effectiveMainshock.depth, place: effectiveMainshock.place, time: effectiveMainshock.time, timeStr: effectiveMainshock.timeStr || '', distanceKm: effectiveMainshock.distanceKm },
+      statistics: { hoursSinceMainshock: Math.round(hoursSince * 10) / 10, daysSinceMainshock: Math.round(daysSince * 10) / 10, totalAftershocks: count7d, aftershocks24h: count24h, maxAftershockObserved: Math.round(maxAft * 10) / 10, expectedMaxAftershock: Math.round(expectedMax * 10) / 10 },
+      probability: { next24h: Math.min(prob24h, 99), next48h: Math.min(prob48h, 99), next7d: Math.min(prob7d, 99) },
+      omoriParams: { K: adjustedK, c: c, p: p }, decayCurve: curve, recommendations: recs
+    };
+  }
+
+  function emptyAftershockReport() {
+    return {
+      riskLevel: AFTERSHOCK_LEVELS[0], riskScore: 0, mainshock: null,
+      statistics: { hoursSinceMainshock: 0, daysSinceMainshock: 0, totalAftershocks: 0, aftershocks24h: 0, maxAftershockObserved: 0, expectedMaxAftershock: 0 },
+      probability: { next24h: 0, next48h: 0, next7d: 0 },
+      omoriParams: { K: 0, c: 0.5, p: 1.0 }, decayCurve: [],
+      recommendations: ['📻 关注官方预警','✅ 无活跃余震序列','📖 可学习防震知识']
+    };
+  }
+
+  function renderAftershockResult(report) {
+    var div = document.getElementById('aftershockResult');
+    if (!div) return;
+    var lv = report.riskLevel;
+    var ms = report.mainshock;
+    var st = report.statistics;
+    var prob = report.probability;
+
+    var probClass24 = prob.next24h >= 50 ? 'high' : (prob.next24h >= 25 ? 'mid' : 'low');
+    var probClass48 = prob.next48h >= 50 ? 'high' : (prob.next48h >= 25 ? 'mid' : 'low');
+    var probClass7d = prob.next7d >= 50 ? 'high' : (prob.next7d >= 25 ? 'mid' : 'low');
+
+    var mainshockHTML = ms ? '<div class="ashock-mainshock"><div class="ashock-mainshock__header"><span class="ashock-mainshock__icon">🌍</span><span class="ashock-mainshock__title">主震信息</span></div><div class="ashock-mainshock__grid"><div class="ashock-mainshock__item"><span class="ashock-mainshock__label">震级</span><span class="ashock-mainshock__value ashock-mainshock__value--mag">' + ms.magnitude + '</span></div><div class="ashock-mainshock__item"><span class="ashock-mainshock__label">深度</span><span class="ashock-mainshock__value">' + ms.depth + 'km</span></div><div class="ashock-mainshock__item"><span class="ashock-mainshock__label">距今</span><span class="ashock-mainshock__value">' + st.daysSinceMainshock + '天</span></div><div class="ashock-mainshock__item"><span class="ashock-mainshock__label">距离</span><span class="ashock-mainshock__value">' + (ms.distanceKm != null ? ms.distanceKm + 'km' : 'N/A') + '</span></div></div><span class="ashock-mainshock__place">' + ms.place + '</span></div>' : '';
+
+    var curveHTML = '';
+    if (report.decayCurve.length > 0) {
+      var bars = '';
+      for (var i = 0; i < report.decayCurve.length; i++) {
+        if (i % 3 === 0 || i === report.decayCurve.length - 1) {
+          var h = (report.decayCurve[i].rate / report.omoriParams.K * 50);
+          bars += '<div class="ashock-curve__bar" style="height:' + Math.max(h, 3) + 'px"></div>';
+        }
+      }
+      curveHTML = '<div class="ashock-curve"><span class="ashock-curve__title">📉 余震衰减曲线 (未来7天)</span><div class="ashock-curve__chart">' + bars + '</div><div class="ashock-curve__xaxis"><span>现在</span><span>1天</span><span>3天</span><span>5天</span><span>7天</span></div></div>';
+    }
+
+    var recsHTML = '';
+    for (var j = 0; j < report.recommendations.length; j++) {
+      recsHTML += '<div class="loc-recommendations__item">' + report.recommendations[j] + '</div>';
+    }
+
+    div.innerHTML = '<div class="aftershock-dashboard">' +
+      '<div class="loc-safety-circle" style="border-color:' + lv.color + ';box-shadow:0 0 30px ' + lv.color + '44"><div class="loc-safety-circle__inner"><span class="loc-safety-circle__icon" style="font-size:28px">' + lv.icon + '</span><span class="loc-safety-circle__label" style="color:' + lv.color + ';font-size:16px">' + lv.label + '</span></div></div>' +
+      '<span class="aftershock-dashboard__desc">' + lv.desc + '</span>' +
+      '<div class="loc-score-bar" style="margin-top:12px"><div class="loc-score-bar__header"><span class="loc-score-bar__title">综合风险评分</span><span class="loc-score-bar__value">' + report.riskScore + ' / 100</span></div><div class="loc-score-bar__track"><div class="loc-score-bar__fill" style="width:' + report.riskScore + '%;background:' + lv.color + '"></div></div><div class="loc-score-bar__labels"><span>低</span><span>中</span><span>高</span><span>极高</span></div></div>' +
+      mainshockHTML +
+      '<div class="ashock-prob-cards">' +
+        '<div class="ashock-prob"><span class="ashock-prob__label">未来24小时</span><span class="ashock-prob__value ashock-prob__value--' + probClass24 + '">' + prob.next24h + '%</span><div class="ashock-prob__bar"><div class="ashock-prob__fill ashock-prob__fill--' + probClass24 + '" style="width:' + prob.next24h + '%"></div></div></div>' +
+        '<div class="ashock-prob"><span class="ashock-prob__label">未来48小时</span><span class="ashock-prob__value ashock-prob__value--' + probClass48 + '">' + prob.next48h + '%</span><div class="ashock-prob__bar"><div class="ashock-prob__fill ashock-prob__fill--' + probClass48 + '" style="width:' + prob.next48h + '%"></div></div></div>' +
+        '<div class="ashock-prob"><span class="ashock-prob__label">未来7天</span><span class="ashock-prob__value ashock-prob__value--' + probClass7d + '">' + prob.next7d + '%</span><div class="ashock-prob__bar"><div class="ashock-prob__fill ashock-prob__fill--' + probClass7d + '" style="width:' + prob.next7d + '%"></div></div></div>' +
+      '</div>' +
+      '<div class="ashock-stats"><div class="ashock-stat"><span class="ashock-stat__num">' + st.totalAftershocks + '</span><span class="ashock-stat__label">已记录余震</span></div><div class="ashock-stat"><span class="ashock-stat__num">' + st.maxAftershockObserved + '</span><span class="ashock-stat__label">已发生最大余震</span></div><div class="ashock-stat"><span class="ashock-stat__num">≈' + st.expectedMaxAftershock + '</span><span class="ashock-stat__label">预估最大余震</span></div></div>' +
+      curveHTML +
+      '<div class="loc-recommendations" style="margin-top:14px"><div class="loc-recommendations__header"><span class="loc-recommendations__icon">📋</span><span class="loc-recommendations__title">余震应对指南</span></div>' + recsHTML + '</div>' +
+      '<button class="loc-refresh" onclick="runAftershockAnalyze()" style="margin-top:12px">🔄 刷新分析</button>' +
+      '</div>';
+  }
+
+  // ══════════════════════════════════════
+  // 「AI 问答」— 上下文收集 + 智能回复
+  // ══════════════════════════════════════
+
+  var aiChatHistory = [];
+  var aiLoading = false;
+
+  function initAIChat() {
+    var c = document.getElementById('aiContent');
+    if (!c) return;
+    renderAIChat(c);
+  }
+
+  function renderAIChat(container) {
+    var tipsHTML = '';
+    if (aiChatHistory.length === 0) {
+      var tips = ['🔍 我现在该怎么办？', '🛡️ 这里安全吗？', '⚠️ 还会有余震吗？', '🎒 需要准备什么物资？', '🏃 最近的避难所在哪？', '🏠 怎么判断房屋是否安全？'];
+      tipsHTML = '<div class="ai-quick-asks"><span class="ai-quick-asks__title">💡 试试这些问题</span><div class="ai-quick-asks__list">' +
+        tips.map(function(t) { return '<div class="ai-quick-tag" onclick="onAIQuickAsk(\'' + t.replace(/'/g, '\\\'') + '\')">' + t + '</div>'; }).join('') +
+        '</div></div>';
+    }
+
+    var chatHTML = '';
+    if (aiChatHistory.length > 0) {
+      chatHTML = '<div class="ai-chat">' + aiChatHistory.map(function(m, i) {
+        return '<div class="ai-message ai-message--' + m.role + '"><div class="ai-message__avatar"><span>' + (m.role === 'user' ? '👤' : '🤖') + '</span></div><div class="ai-message__bubble"><span class="ai-message__text">' + m.content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>') + '</span>' + (m.model ? '<span class="ai-message__model">' + m.model + '</span>' : '') + '</div></div>';
+      }).join('') + '</div>';
+    }
+
+    var typingHTML = aiLoading ? '<div class="ai-typing"><div class="ai-message__avatar"><span>🤖</span></div><div class="ai-message__bubble ai-typing__bubble"><div class="ai-typing__dots"><div class="ai-typing__dot"></div><div class="ai-typing__dot"></div><div class="ai-typing__dot"></div></div></div></div>' : '';
+
+    container.innerHTML = tipsHTML + chatHTML + typingHTML +
+      '<div id="aiError" style="margin-top:8px"></div>' +
+      '<div class="ai-input-bar"><input class="ai-input" id="aiInput" placeholder="输入你的问题..." onkeydown="if(event.key===\'Enter\')onAISend()" ' + (aiLoading ? 'disabled' : '') + '/><button class="ai-send-btn ' + (aiLoading ? 'ai-send-btn--disabled' : '') + '" id="aiSendBtn" onclick="onAISend()">发送</button></div>';
+  }
+
+  function onAIQuickAsk(q) {
+    var input = document.getElementById('aiInput');
+    if (input) input.value = q;
+    onAISend();
+  }
+
+  function onAISend() {
+    if (aiLoading) return;
+    var input = document.getElementById('aiInput');
+    if (!input || !input.value.trim()) return;
+    var question = input.value.trim();
+    input.value = '';
+
+    aiChatHistory.push({ role: 'user', content: question });
+    aiLoading = true;
+
+    var container = document.getElementById('aiContent');
+    if (!container) return;
+    renderAIChat(container);
+
+    // Auto-scroll to bottom
+    setTimeout(function() {
+      var chatDiv = container.querySelector('.ai-chat');
+      if (chatDiv) chatDiv.scrollTop = chatDiv.scrollHeight;
+    }, 100);
+
+    // Simulate AI thinking delay
+    setTimeout(function() {
+      var answer = generateAIResponse(question);
+      aiChatHistory.push({ role: 'assistant', content: answer.answer, model: answer.model });
+      aiLoading = false;
+      renderAIChat(container);
+      setTimeout(function() {
+        var chatDiv = container.querySelector('.ai-chat');
+        if (chatDiv) chatDiv.scrollTop = chatDiv.scrollHeight;
+      }, 100);
+    }, 1500);
+  }
+
+  function collectContext() {
+    var ctx = {};
+    // Try to collect myLocation safety report data (if available)
+    if (window._lastLocation) ctx.location = window._lastLocation;
+    if (window._lastSafetyReport) ctx.mySafety = window._lastSafetyReport;
+    if (window._lastAftershockReport) ctx.aftershock = window._lastAftershockReport;
+    if (window._lastShelters) ctx.shelters = window._lastShelters;
+    return ctx;
+  }
+
+  function generateAIResponse(userInput) {
+    // Store context for future use
+    var ctx = collectContext();
+    var input = (userInput || '').toLowerCase();
+    var answer = '';
+
+    // Rule-based response engine (fallback when no API key)
+    if (input.indexOf('怎么办') >= 0 || input.indexOf('措施') >= 0 || input.indexOf('步骤') >= 0) {
+      answer = '【应急行动步骤】\n\n1. **立即避险**: 如果在室内，蹲下→找掩护→抓牢。远离窗户、镜子、吊灯\n2. **震后撤离**: 摇晃停止后，走楼梯(禁用电梯)撤离到开阔地带\n3. **检查安全**: 检查燃气是否泄漏(闻气味)、电路是否损坏\n4. **保持通讯**: 用短信代替电话(减少网络压力)，向家人报平安\n5. **警惕余震**: ' + (ctx.aftershock ? '未来24小时余震概率 ' + ctx.aftershock.probability.next24h + '%' : '远离受损建筑');
+    } else if (input.indexOf('安全') >= 0 || input.indexOf('危险') >= 0 || input.indexOf('风险') >= 0) {
+      answer = '【安全评估】\n\n当前需关注:\n' + (ctx.mySafety ? '• 安全等级: ' + ctx.mySafety.safetyLevel.label + ' (' + ctx.mySafety.totalScore + '/100分)\n' : '• 安全分析: 尚未进行(请先点击"我的位置")\n') + (ctx.aftershock ? '• 余震风险: ' + ctx.aftershock.riskLevel.label + '\n' : '• 余震数据待获取\n') + '• 远离老旧建筑、电线杆、山体边坡\n• 随身携带手机、充电宝、水和食物';
+    } else if (input.indexOf('避难') >= 0 || input.indexOf('逃生') >= 0 || input.indexOf('路线') >= 0) {
+      answer = '【避难指引】\n\n' + (ctx.shelters && ctx.shelters.length > 0 ? '最近避难所: ' + ctx.shelters[0].name + ' (' + ctx.shelters[0].distanceText + ')\n• 步行约 ' + ctx.shelters[0].walkTime + ' 分钟\n• 地址: ' + ctx.shelters[0].address + '\n• 建议沿主干道前往，避开窄巷和桥梁' : '• 建议前往最近的公园、广场或学校操场\n• 避开高楼密集区和加油站\n• 跟随官方指引前往指定避难场所');
+    } else if (input.indexOf('余震') >= 0 || input.indexOf('还会震') >= 0) {
+      answer = '【余震分析】\n\n' + (ctx.aftershock ? '• 风险等级: ' + ctx.aftershock.riskLevel.label + '\n• 24小时概率: ' + ctx.aftershock.probability.next24h + '%\n• 48小时概率: ' + ctx.aftershock.probability.next48h + '%\n• 7天概率: ' + ctx.aftershock.probability.next7d + '%\n• 预估最大余震: M' + ctx.aftershock.statistics.expectedMaxAftershock + ' (巴特定律)' : '• 余震分析需要主震数据\n请先点击"余震风险"模块') + '\n\n**大森定律**: 余震频率随时间衰减，震后24小时内最频繁。较强余震可能在数周后仍会发生。';
+    } else if (input.indexOf('准备') >= 0 || input.indexOf('应急包') >= 0 || input.indexOf('物资') >= 0) {
+      answer = '【应急物资清单】\n\n🥤 水: 每人每天4升，储备3天量\n🍞 食物: 罐头、压缩饼干，储备3天量\n💊 药品: 常用药、创可贴、碘伏\n🔦 工具: 手电筒、口哨、多功能刀\n📻 通讯: 收音机、充电宝(满电)\n🧥 衣物: 保暖毯、雨衣、结实鞋子\n📋 文件: 身份证复印件、保险单\n\n💡 将应急包放在门口或床边。';
+    } else if (input.indexOf('房子') >= 0 || input.indexOf('建筑') >= 0 || input.indexOf('房屋') >= 0) {
+      answer = '【房屋安全检查】\n\n⚠️ 震后切勿立即进入建筑！\n\n检查要点:\n• 外墙是否有X形裂缝(承重墙受损)\n• 门框窗框是否变形\n• 是否有燃气味(嘶嘶声)\n• 地基是否下沉或偏移\n• 楼梯是否稳固\n\n🚫 出现以上任一情况，**切勿进入**，等待专业人员评估。';
+    } else if (input.indexOf('海啸') >= 0 || input.indexOf('海') >= 0) {
+      answer = '【海啸预警】\n\n🌊 如果震后出现以下情况，立即向高地撤离:\n• 海水迅速退去，露出平时看不到的海底\n• 听到持续的隆隆声\n• 官方发布海啸警报\n\n🏃 至少向高处撤离2公里或海拔30米以上\n⏱️ 海啸可能在震后5-30分钟内到达';
+    } else {
+      answer = '我是地震应急 AI 助手，可以帮你解答:\n\n• 🔍 "我该怎么办" — 震后行动步骤\n• 📊 "这里安全吗" — 风险评估\n• 🏃 "避难所在哪" — 避难指引\n• ⚠️ "还会震吗" — 余震分析\n• 🎒 "要准备什么" — 物资清单\n• 🏠 "房屋安全吗" — 建筑检查\n\n当前数据:\n' + (ctx.mySafety ? '✅ 安全分析已就绪' : '⚠️ 请先点击"我的位置"') + '\n' + (ctx.aftershock ? '✅ 余震分析已就绪' : '⚠️ 请先点击"余震风险"') + '\n' + (ctx.shelters ? '✅ 避难所已搜索' : '⚠️ 请先点击"避难位置"') + '\n\n💡 提示: 连接 Claude API 后可获得更精准的智能建议。';
+    }
+
+    return { answer: answer, model: 'rule-based (离线模式)' };
+  }
+
+</script>
+</body>
+</html>

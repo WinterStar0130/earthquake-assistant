@@ -1,0 +1,25 @@
+{
+  "pages": [
+    "pages/index/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "地震应急助手",
+    "navigationBarBackgroundColor": "#C62828",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#1A1A2E",
+    "backgroundTextStyle": "light"
+  },
+  "permission": {
+    "scope.userLocation": {
+      "desc": "需要获取你的位置以分析地震风险和附近避难所"
+    },
+    "scope.userLocationBackground": {
+      "desc": "后台持续定位用于地震预警实时推送"
+    }
+  },
+  "requiredPrivateInfos": [
+    "getLocation"
+  ],
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

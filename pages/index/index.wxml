@@ -1,0 +1,651 @@
+<!--
+  地震应急助手 — 首页
+  应急专业风格布局
+-->
+<view class="page-container">
+
+  <!-- ========== 顶部紧急状态栏 ========== -->
+  <view class="alert-bar alert-{{alertLevel}}">
+    <view class="alert-bar__inner">
+      <text class="alert-bar__icon">{{alertIcon}}</text>
+      <view class="alert-bar__content">
+        <text class="alert-bar__title">{{alertTitle}}</text>
+        <text class="alert-bar__subtitle">{{alertSubtitle}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ========== 主标题区 ========== -->
+  <view class="hero-section">
+    <view class="hero__logo">
+      <text class="hero__logo-icon">🌍</text>
+    </view>
+    <text class="hero__title">地震应急助手</text>
+    <text class="hero__desc">守护每一刻 · 安全每一秒</text>
+  </view>
+
+  <!-- ========== SOS 紧急按钮 ========== -->
+  <view class="sos-section">
+    <view class="sos-button {{sosPulsing ? 'sos-button--pulse' : ''}}" bindtap="onSOS">
+      <text class="sos-button__icon">🆘</text>
+      <text class="sos-button__text">一键求救</text>
+      <text class="sos-button__hint">长按 3 秒发送求救信号</text>
+    </view>
+  </view>
+
+  <!-- ========== 功能区标题 ========== -->
+  <view class="section-header">
+    <view class="section-header__line"></view>
+    <text class="section-header__title">应急功能</text>
+    <view class="section-header__line"></view>
+  </view>
+
+  <!-- ========== 五大功能入口 ========== -->
+  <view class="feature-grid">
+    <view
+      class="feature-card card-{{item.color}}"
+      wx:for="{{features}}"
+      wx:key="id"
+      bindtap="onFeatureTap"
+      data-feature="{{item.id}}"
+    >
+      <view class="feature-card__bg"></view>
+      <view class="feature-card__content">
+        <text class="feature-card__icon">{{item.icon}}</text>
+        <text class="feature-card__title">{{item.title}}</text>
+        <text class="feature-card__desc">{{item.desc}}</text>
+      </view>
+      <view class="feature-card__arrow">→</view>
+    </view>
+  </view>
+
+  <!-- ========== 底部提示 ========== -->
+  <view class="footer-tips">
+    <text class="footer-tips__icon">💡</text>
+    <text class="footer-tips__text">{{randomTip}}</text>
+  </view>
+
+  <!-- ========== 功能内容容器（点击按钮后展示） ========== -->
+  <view class="feature-container {{activeFeature ? 'feature-container--visible' : ''}}">
+    <view class="feature-container__header">
+      <text class="feature-container__title">{{activeFeatureTitle}}</text>
+      <view class="feature-container__close" bindtap="closeFeature">
+        <text>✕</text>
+      </view>
+    </view>
+    <view class="feature-container__body">
+      <!-- 各功能模块在此渲染 -->
+      <block wx:if="{{activeFeature === 'myLocation'}}">
+        <!-- 加载状态 -->
+        <view wx:if="{{locStatus === 'loading'}}" class="loc-loading">
+          <view class="loc-loading__spinner"></view>
+          <text class="loc-loading__text">正在获取位置...</text>
+          <text class="loc-loading__hint">请确保已开启GPS定位</text>
+        </view>
+
+        <!-- 定位失败 -->
+        <view wx:elif="{{locStatus === 'error'}}" class="loc-error">
+          <text class="loc-error__icon">📡</text>
+          <text class="loc-error__title">定位失败</text>
+          <text class="loc-error__msg">{{locError}}</text>
+          <view class="loc-error__retry" bindtap="retryLocation">
+            <text>🔄 重新定位</text>
+          </view>
+        </view>
+
+        <!-- 分析结果 -->
+        <view wx:elif="{{locStatus === 'done'}}" class="loc-result">
+          <!-- 安全等级圆环 -->
+          <view class="loc-safety-circle" style="border-color: {{safetyReport.safetyLevel.color}}; box-shadow: 0 0 40rpx {{safetyReport.safetyLevel.color}}44;">
+            <view class="loc-safety-circle__inner">
+              <text class="loc-safety-circle__icon">{{safetyReport.safetyLevel.icon}}</text>
+              <text class="loc-safety-circle__label" style="color: {{safetyReport.safetyLevel.color}};">{{safetyReport.safetyLevel.label}}</text>
+            </view>
+          </view>
+
+          <!-- 安全评分条 -->
+          <view class="loc-score-bar">
+            <view class="loc-score-bar__header">
+              <text class="loc-score-bar__title">综合安全评分</text>
+              <text class="loc-score-bar__value">{{safetyReport.totalScore}} / {{safetyReport.maxScore}}</text>
+            </view>
+            <view class="loc-score-bar__track">
+              <view class="loc-score-bar__fill" style="width: {{safetyReport.totalScore / safetyReport.maxScore * 100}}%; background: {{safetyReport.safetyLevel.color}};"></view>
+            </view>
+            <view class="loc-score-bar__labels">
+              <text>安全</text><text>注意</text><text>警戒</text><text>危险</text><text>极度危险</text>
+            </view>
+          </view>
+
+          <!-- 五维度评分卡片 -->
+          <view class="loc-dimensions">
+            <view class="loc-dim">
+              <view class="loc-dim__header">
+                <text class="loc-dim__icon">📏</text>
+                <text class="loc-dim__name">震中距离</text>
+              </view>
+              <view class="loc-dim__bar">
+                <view class="loc-dim__fill loc-dim__fill--{{safetyReport.scores.distance >= 25 ? 'danger' : (safetyReport.scores.distance >= 12 ? 'warn' : 'safe')}}" style="width: {{safetyReport.scores.distance / 35 * 100}}%;"></view>
+              </view>
+              <text class="loc-dim__score">{{safetyReport.scores.distance}}/35</text>
+            </view>
+            <view class="loc-dim">
+              <view class="loc-dim__header">
+                <text class="loc-dim__icon">📊</text>
+                <text class="loc-dim__name">震级强度</text>
+              </view>
+              <view class="loc-dim__bar">
+                <view class="loc-dim__fill loc-dim__fill--{{safetyReport.scores.magnitude >= 15 ? 'danger' : (safetyReport.scores.magnitude >= 8 ? 'warn' : 'safe')}}" style="width: {{safetyReport.scores.magnitude / 25 * 100}}%;"></view>
+              </view>
+              <text class="loc-dim__score">{{safetyReport.scores.magnitude}}/25</text>
+            </view>
+            <view class="loc-dim">
+              <view class="loc-dim__header">
+                <text class="loc-dim__icon">🕳️</text>
+                <text class="loc-dim__name">震源深度</text>
+              </view>
+              <view class="loc-dim__bar">
+                <view class="loc-dim__fill loc-dim__fill--{{safetyReport.scores.depth >= 8 ? 'danger' : (safetyReport.scores.depth >= 4 ? 'warn' : 'safe')}}" style="width: {{safetyReport.scores.depth / 15 * 100}}%;"></view>
+              </view>
+              <text class="loc-dim__score">{{safetyReport.scores.depth}}/15</text>
+            </view>
+            <view class="loc-dim">
+              <view class="loc-dim__header">
+                <text class="loc-dim__icon">📈</text>
+                <text class="loc-dim__name">地震频率</text>
+              </view>
+              <view class="loc-dim__bar">
+                <view class="loc-dim__fill loc-dim__fill--{{safetyReport.scores.frequency >= 8 ? 'danger' : (safetyReport.scores.frequency >= 4 ? 'warn' : 'safe')}}" style="width: {{safetyReport.scores.frequency / 15 * 100}}%;"></view>
+              </view>
+              <text class="loc-dim__score">{{safetyReport.scores.frequency}}/15</text>
+            </view>
+            <view class="loc-dim">
+              <view class="loc-dim__header">
+                <text class="loc-dim__icon">⏱️</text>
+                <text class="loc-dim__name">时间衰减</text>
+              </view>
+              <view class="loc-dim__bar">
+                <view class="loc-dim__fill loc-dim__fill--{{safetyReport.scores.recency >= 6 ? 'danger' : (safetyReport.scores.recency >= 3 ? 'warn' : 'safe')}}" style="width: {{safetyReport.scores.recency / 10 * 100}}%;"></view>
+              </view>
+              <text class="loc-dim__score">{{safetyReport.scores.recency}}/10</text>
+            </view>
+          </view>
+
+          <!-- 位置信息 -->
+          <view class="loc-info">
+            <block wx:if="{{userLocation.address}}">
+              <view class="loc-info__item loc-info__item--wide">
+                <text class="loc-info__label">📍 位置</text>
+                <text class="loc-info__value loc-info__value--small">{{userLocation.address}}</text>
+              </view>
+              <view class="loc-info__item">
+                <text class="loc-info__label">精度</text>
+                <text class="loc-info__value">{{userLocation.locationType === 'ip' ? '城市级' : userLocation.accuracy + 'm'}}</text>
+              </view>
+            </block>
+            <block wx:else>
+              <view class="loc-info__item">
+                <text class="loc-info__label">坐标</text>
+                <text class="loc-info__value">{{userLocation.lat.toFixed(4)}}, {{userLocation.lng.toFixed(4)}}</text>
+              </view>
+              <view class="loc-info__item">
+                <text class="loc-info__label">精度</text>
+                <text class="loc-info__value">{{userLocation.accuracy}}m</text>
+              </view>
+              <view class="loc-info__item">
+                <text class="loc-info__label">海拔</text>
+                <text class="loc-info__value">{{userLocation.altitude.toFixed(1)}}m</text>
+              </view>
+            </block>
+          </view>
+
+          <!-- 最近震中信息 -->
+          <view wx:if="{{safetyReport.nearestQuake}}" class="loc-nearest">
+            <view class="loc-nearest__header">
+              <text class="loc-nearest__icon">🎯</text>
+              <text class="loc-nearest__title">最近地震</text>
+            </view>
+            <view class="loc-nearest__body">
+              <text class="loc-nearest__place">{{safetyReport.nearestQuake.place}}</text>
+              <view class="loc-nearest__stats">
+                <text class="loc-nearest__stat">🌍 震级 {{safetyReport.nearestQuake.magnitude}}</text>
+                <text class="loc-nearest__stat">📏 距离 {{safetyReport.nearestQuake.distanceKm}}km</text>
+                <text class="loc-nearest__stat">🕳️ 深度 {{safetyReport.nearestQuake.depth}}km</text>
+                <text class="loc-nearest__stat">🕐 {{safetyReport.nearestQuake.timeStr}}</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 建议措施 -->
+          <view class="loc-recommendations">
+            <view class="loc-recommendations__header">
+              <text class="loc-recommendations__icon">📋</text>
+              <text class="loc-recommendations__title">安全建议</text>
+            </view>
+            <view
+              class="loc-recommendations__item"
+              wx:for="{{safetyReport.recommendations}}"
+              wx:for-item="rec"
+              wx:key="*this"
+            >
+              <text>{{rec}}</text>
+            </view>
+          </view>
+
+          <!-- 刷新按钮 -->
+          <view class="loc-refresh" bindtap="retryLocation">
+            <text>🔄 刷新分析</text>
+          </view>
+        </view>
+      </block>
+      <block wx:elif="{{activeFeature === 'familySafe'}}">
+        <!-- 家人地址输入区 -->
+        <view class="family-section">
+          <text class="family-section__label">👤 家人名称</text>
+          <input
+            class="family-input"
+            placeholder="如：妈妈家、爸爸公司"
+            value="{{familyName}}"
+            bindinput="onFamilyNameInput"
+            maxlength="20"
+          />
+
+          <text class="family-section__label">📍 详细地址</text>
+          <view class="family-input-row">
+            <input
+              class="family-input family-input--addr"
+              placeholder="如：北京市朝阳区建国路88号"
+              value="{{familyAddress}}"
+              bindinput="onFamilyAddressInput"
+              confirm-type="search"
+              bindconfirm="onFamilySearch"
+            />
+          </view>
+
+          <view class="family-btn" bindtap="onFamilySearch">
+            <text class="family-btn__icon">🔍</text>
+            <text class="family-btn__text">{{familyLoading ? '查询中...' : '查询安全状态'}}</text>
+          </view>
+        </view>
+
+        <!-- 查询结果 -->
+        <view wx:if="{{familyStatus !== 'idle'}}" class="family-result">
+          <!-- 加载中 -->
+          <view wx:if="{{familyStatus === 'loading'}}" class="family-loading">
+            <view class="loc-loading__spinner"></view>
+            <text class="loc-loading__text">正在分析家人位置安全...</text>
+          </view>
+
+          <!-- 查询失败 -->
+          <view wx:elif="{{familyStatus === 'error'}}" class="loc-error">
+            <text class="loc-error__icon">📍</text>
+            <text class="loc-error__title">查询失败</text>
+            <text class="loc-error__msg">{{familyError}}</text>
+            <view class="loc-error__retry" bindtap="onFamilySearch">
+              <text>🔄 重试</text>
+            </view>
+          </view>
+
+          <!-- 查询成功 -->
+          <view wx:elif="{{familyStatus === 'done'}}" class="family-report">
+            <!-- 家人位置信息 -->
+            <view class="family-location-card">
+              <view class="family-location-card__icon">📍</view>
+              <view class="family-location-card__info">
+                <text class="family-location-card__name">{{familyName || '家人'}}</text>
+                <text class="family-location-card__addr">{{familyGeocode.address}}</text>
+                <text class="family-location-card__coord">{{familyGeocode.lat.toFixed(4)}}, {{familyGeocode.lng.toFixed(4)}}</text>
+              </view>
+            </view>
+
+            <!-- 安全等级 -->
+            <view class="loc-safety-circle" style="border-color: {{familyReport.safetyLevel.color}}; box-shadow: 0 0 40rpx {{familyReport.safetyLevel.color}}44; width: 140rpx; height: 140rpx; border-radius: 70rpx;">
+              <view class="loc-safety-circle__inner">
+                <text class="loc-safety-circle__icon" style="font-size: 36rpx;">{{familyReport.safetyLevel.icon}}</text>
+                <text class="loc-safety-circle__label" style="color: {{familyReport.safetyLevel.color}}; font-size: 24rpx;">{{familyReport.safetyLevel.label}}</text>
+              </view>
+            </view>
+
+            <!-- 最近震中 -->
+            <view wx:if="{{familyReport.nearestQuake}}" class="loc-nearest">
+              <view class="loc-nearest__header">
+                <text class="loc-nearest__icon">🎯</text>
+                <text class="loc-nearest__title">最近地震</text>
+              </view>
+              <view class="loc-nearest__body">
+                <text class="loc-nearest__place">{{familyReport.nearestQuake.place}}</text>
+                <view class="loc-nearest__stats">
+                  <text class="loc-nearest__stat">🌍 震级 {{familyReport.nearestQuake.magnitude}}</text>
+                  <text class="loc-nearest__stat">📏 距离 {{familyReport.nearestQuake.distanceKm}}km</text>
+                  <text class="loc-nearest__stat">🕳️ 深度 {{familyReport.nearestQuake.depth}}km</text>
+                  <text class="loc-nearest__stat">🕐 {{familyReport.nearestQuake.timeStr}}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 简洁建议 -->
+            <view class="loc-recommendations">
+              <view class="loc-recommendations__header">
+                <text class="loc-recommendations__icon">📋</text>
+                <text class="loc-recommendations__title">安全建议</text>
+              </view>
+              <view
+                class="loc-recommendations__item"
+                wx:for="{{familyReport.recommendations}}"
+                wx:for-item="rec"
+                wx:key="*this"
+              >
+                <text>{{rec}}</text>
+              </view>
+            </view>
+
+            <!-- 再来一次 -->
+            <view class="loc-refresh" bindtap="onFamilySearch">
+              <text>🔄 重新查询</text>
+            </view>
+          </view>
+        </view>
+      </block>
+      <block wx:elif="{{activeFeature === 'shelter'}}">
+        <!-- 加载中 -->
+        <view wx:if="{{shelterStatus === 'loading'}}" class="shelter-loading">
+          <view class="loc-loading__spinner"></view>
+          <text class="loc-loading__text">正在搜索附近避难场所...</text>
+          <text class="loc-loading__hint">搜索范围: 方圆50公里</text>
+        </view>
+
+        <!-- 定位失败 -->
+        <view wx:elif="{{shelterStatus === 'error'}}" class="loc-error">
+          <text class="loc-error__icon">🗺️</text>
+          <text class="loc-error__title">搜索失败</text>
+          <text class="loc-error__msg">{{shelterError}}</text>
+          <view class="loc-error__retry" bindtap="onShelterSearch">
+            <text>🔄 重新搜索</text>
+          </view>
+        </view>
+
+        <!-- 避难所列表 -->
+        <view wx:elif="{{shelterStatus === 'done'}}" class="shelter-result">
+          <!-- 当前位置提示 -->
+          <view class="shelter-location-hint" wx:if="{{userLocation}}">
+            <text class="shelter-location-hint__icon">📍</text>
+            <text class="shelter-location-hint__text">{{userLocation.address || userLocation.lat.toFixed(4) + ', ' + userLocation.lng.toFixed(4)}}</text>
+          </view>
+
+          <!-- 结果统计 -->
+          <view class="shelter-summary">
+            <text class="shelter-summary__count">找到 <text style="color:#69F0AE;font-weight:800;">{{shelters.length}}</text> 个避难场所</text>
+            <text class="shelter-summary__hint">按距离由近到远排列</text>
+          </view>
+
+          <!-- 避难所卡片列表 -->
+          <view
+            class="shelter-card"
+            wx:for="{{shelters}}"
+            wx:key="id"
+            bindtap="onShelterTap"
+            data-shelter="{{item}}"
+          >
+            <!-- 排名序号 -->
+            <view class="shelter-card__rank shelter-card__rank--{{index < 3 ? 'top' : 'normal'}}">
+              <text>{{index + 1}}</text>
+            </view>
+
+            <!-- 避难所信息 -->
+            <view class="shelter-card__body">
+              <text class="shelter-card__name">{{item.name}}</text>
+              <text class="shelter-card__addr">{{item.address}}</text>
+              <view class="shelter-card__tags" wx:if="{{item.type}}">
+                <text class="shelter-card__tag">{{item.type.split(';')[0]}}</text>
+              </view>
+            </view>
+
+            <!-- 距离 + 时间 -->
+            <view class="shelter-card__distance">
+              <text class="shelter-card__dist-val">{{item.distanceText}}</text>
+              <view class="shelter-card__time">
+                <text class="shelter-card__time-item">🚶 {{item.walkTime}}分钟</text>
+                <text class="shelter-card__time-item">🚗 {{item.driveTime}}分钟</text>
+              </view>
+            </view>
+
+            <!-- 导航箭头 -->
+            <view class="shelter-card__nav">
+              <text>→</text>
+            </view>
+          </view>
+
+          <!-- 无结果 -->
+          <view wx:if="{{shelters.length === 0}}" class="shelter-empty">
+            <text class="shelter-empty__icon">🔍</text>
+            <text class="shelter-empty__text">附近暂未找到避难场所</text>
+            <text class="shelter-empty__hint">请扩大搜索范围或联系当地应急管理部门</text>
+          </view>
+
+          <!-- 刷新 -->
+          <view class="loc-refresh" bindtap="onShelterSearch" style="margin-top: 20rpx;">
+            <text>🔄 重新搜索</text>
+          </view>
+        </view>
+      </block>
+      <block wx:elif="{{activeFeature === 'aftershock'}}">
+        <!-- 加载中 -->
+        <view wx:if="{{aftershockStatus === 'loading'}}" class="loc-loading">
+          <view class="loc-loading__spinner"></view>
+          <text class="loc-loading__text">正在分析余震风险...</text>
+          <text class="loc-loading__hint">基于大森定律 + 统计模型</text>
+        </view>
+
+        <!-- 失败 -->
+        <view wx:elif="{{aftershockStatus === 'error'}}" class="loc-error">
+          <text class="loc-error__icon">📡</text>
+          <text class="loc-error__title">数据获取失败</text>
+          <text class="loc-error__msg">{{aftershockError}}</text>
+          <view class="loc-error__retry" bindtap="onAftershockAnalyze">
+            <text>🔄 重新分析</text>
+          </view>
+        </view>
+
+        <!-- 分析结果仪表盘 -->
+        <view wx:elif="{{aftershockStatus === 'done'}}" class="aftershock-dashboard">
+          <!-- 风险等级大圆环 -->
+          <view class="loc-safety-circle" style="border-color: {{aftershockReport.riskLevel.color}}; box-shadow: 0 0 48rpx {{aftershockReport.riskLevel.color}}44;">
+            <view class="loc-safety-circle__inner">
+              <text class="loc-safety-circle__icon" style="font-size: 44rpx;">{{aftershockReport.riskLevel.icon}}</text>
+              <text class="loc-safety-circle__label" style="color: {{aftershockReport.riskLevel.color}}; font-size: 26rpx;">{{aftershockReport.riskLevel.label}}</text>
+            </view>
+          </view>
+
+          <text class="aftershock-dashboard__desc">{{aftershockReport.riskLevel.desc}}</text>
+
+          <!-- 风险评分 -->
+          <view class="loc-score-bar" style="margin-top: 20rpx;">
+            <view class="loc-score-bar__header">
+              <text class="loc-score-bar__title">综合风险评分</text>
+              <text class="loc-score-bar__value">{{aftershockReport.riskScore}} / 100</text>
+            </view>
+            <view class="loc-score-bar__track">
+              <view class="loc-score-bar__fill" style="width: {{aftershockReport.riskScore}}%; background: {{aftershockReport.riskLevel.color}};"></view>
+            </view>
+            <view class="loc-score-bar__labels">
+              <text>低</text><text>中</text><text>高</text><text>极高</text>
+            </view>
+          </view>
+
+          <!-- 主震信息 -->
+          <view wx:if="{{aftershockReport.mainshock}}" class="ashock-mainshock">
+            <view class="ashock-mainshock__header">
+              <text class="ashock-mainshock__icon">🌍</text>
+              <text class="ashock-mainshock__title">主震信息</text>
+            </view>
+            <view class="ashock-mainshock__grid">
+              <view class="ashock-mainshock__item">
+                <text class="ashock-mainshock__label">震级</text>
+                <text class="ashock-mainshock__value ashock-mainshock__value--mag">{{aftershockReport.mainshock.magnitude}}</text>
+              </view>
+              <view class="ashock-mainshock__item">
+                <text class="ashock-mainshock__label">深度</text>
+                <text class="ashock-mainshock__value">{{aftershockReport.mainshock.depth}}km</text>
+              </view>
+              <view class="ashock-mainshock__item">
+                <text class="ashock-mainshock__label">距今</text>
+                <text class="ashock-mainshock__value">{{aftershockReport.statistics.daysSinceMainshock}}天</text>
+              </view>
+              <view class="ashock-mainshock__item">
+                <text class="ashock-mainshock__label">距离</text>
+                <text class="ashock-mainshock__value">{{aftershockReport.mainshock.distanceKm}}km</text>
+              </view>
+            </view>
+            <text class="ashock-mainshock__place">{{aftershockReport.mainshock.place}}</text>
+          </view>
+
+          <!-- 余震概率卡片 -->
+          <view class="ashock-prob-cards">
+            <view class="ashock-prob">
+              <text class="ashock-prob__label">未来 24 小时</text>
+              <text class="ashock-prob__value ashock-prob__value--{{aftershockReport.probability.next24h >= 50 ? 'high' : (aftershockReport.probability.next24h >= 25 ? 'mid' : 'low')}}">{{aftershockReport.probability.next24h}}%</text>
+              <view class="ashock-prob__bar">
+                <view class="ashock-prob__fill ashock-prob__fill--{{aftershockReport.probability.next24h >= 50 ? 'high' : (aftershockReport.probability.next24h >= 25 ? 'mid' : 'low')}}" style="width: {{aftershockReport.probability.next24h}}%;"></view>
+              </view>
+            </view>
+            <view class="ashock-prob">
+              <text class="ashock-prob__label">未来 48 小时</text>
+              <text class="ashock-prob__value ashock-prob__value--{{aftershockReport.probability.next48h >= 50 ? 'high' : (aftershockReport.probability.next48h >= 25 ? 'mid' : 'low')}}">{{aftershockReport.probability.next48h}}%</text>
+              <view class="ashock-prob__bar">
+                <view class="ashock-prob__fill ashock-prob__fill--{{aftershockReport.probability.next48h >= 50 ? 'high' : (aftershockReport.probability.next48h >= 25 ? 'mid' : 'low')}}" style="width: {{aftershockReport.probability.next48h}}%;"></view>
+              </view>
+            </view>
+            <view class="ashock-prob">
+              <text class="ashock-prob__label">未来 7 天</text>
+              <text class="ashock-prob__value ashock-prob__value--{{aftershockReport.probability.next7d >= 50 ? 'high' : (aftershockReport.probability.next7d >= 25 ? 'mid' : 'low')}}">{{aftershockReport.probability.next7d}}%</text>
+              <view class="ashock-prob__bar">
+                <view class="ashock-prob__fill ashock-prob__fill--{{aftershockReport.probability.next7d >= 50 ? 'high' : (aftershockReport.probability.next7d >= 25 ? 'mid' : 'low')}}" style="width: {{aftershockReport.probability.next7d}}%;"></view>
+              </view>
+            </view>
+          </view>
+
+          <!-- 统计摘要 -->
+          <view class="ashock-stats">
+            <view class="ashock-stat">
+              <text class="ashock-stat__num">{{aftershockReport.statistics.totalAftershocks}}</text>
+              <text class="ashock-stat__label">已记录余震</text>
+            </view>
+            <view class="ashock-stat">
+              <text class="ashock-stat__num">{{aftershockReport.statistics.maxAftershockObserved}}</text>
+              <text class="ashock-stat__label">已发生最大余震</text>
+            </view>
+            <view class="ashock-stat">
+              <text class="ashock-stat__num">≈{{aftershockReport.statistics.expectedMaxAftershock}}</text>
+              <text class="ashock-stat__label">预估最大余震</text>
+            </view>
+          </view>
+
+          <!-- 衰减曲线简图 -->
+          <view wx:if="{{aftershockReport.decayCurve.length > 0}}" class="ashock-curve">
+            <text class="ashock-curve__title">📉 余震衰减曲线 (未来7天)</text>
+            <view class="ashock-curve__chart">
+              <view
+                class="ashock-curve__bar"
+                wx:for="{{aftershockReport.decayCurve}}"
+                wx:key="hour"
+                wx:if="{{index % 3 === 0 || index === aftershockReport.decayCurve.length - 1}}"
+                style="height: {{item.rate / aftershockReport.omoriParams.K * 80}}rpx;"
+              >
+              </view>
+            </view>
+            <view class="ashock-curve__xaxis">
+              <text>现在</text><text>1天</text><text>3天</text><text>5天</text><text>7天</text>
+            </view>
+          </view>
+
+          <!-- 建议 -->
+          <view class="loc-recommendations" style="margin-top: 20rpx;">
+            <view class="loc-recommendations__header">
+              <text class="loc-recommendations__icon">📋</text>
+              <text class="loc-recommendations__title">余震应对指南</text>
+            </view>
+            <view
+              class="loc-recommendations__item"
+              wx:for="{{aftershockReport.recommendations}}"
+              wx:for-item="rec"
+              wx:key="*this"
+            >
+              <text>{{rec}}</text>
+            </view>
+          </view>
+
+          <view class="loc-refresh" bindtap="onAftershockAnalyze" style="margin-top: 16rpx;">
+            <text>🔄 刷新分析</text>
+          </view>
+        </view>
+      </block>
+      <block wx:elif="{{activeFeature === 'aiQnA'}}">
+        <!-- 快速提问建议 -->
+        <view wx:if="{{aiChatHistory.length === 0}}" class="ai-quick-asks">
+          <text class="ai-quick-asks__title">💡 试试这些问题</text>
+          <view class="ai-quick-asks__list">
+            <view class="ai-quick-tag" bindtap="onQuickAsk" data-q="我现在该怎么办？">🔍 我现在该怎么办？</view>
+            <view class="ai-quick-tag" bindtap="onQuickAsk" data-q="这里安全吗？">🛡️ 这里安全吗？</view>
+            <view class="ai-quick-tag" bindtap="onQuickAsk" data-q="还会有余震吗？">⚠️ 还会有余震吗？</view>
+            <view class="ai-quick-tag" bindtap="onQuickAsk" data-q="需要准备什么物资？">🎒 需要准备什么物资？</view>
+            <view class="ai-quick-tag" bindtap="onQuickAsk" data-q="最近的避难所在哪？">🏃 最近的避难所在哪？</view>
+            <view class="ai-quick-tag" bindtap="onQuickAsk" data-q="怎么判断房屋是否安全？">🏠 怎么判断房屋是否安全？</view>
+          </view>
+        </view>
+
+        <!-- 对话历史 -->
+        <view class="ai-chat" wx:if="{{aiChatHistory.length > 0}}">
+          <view
+            wx:for="{{aiChatHistory}}"
+            wx:key="index"
+            class="ai-message ai-message--{{item.role}}"
+          >
+            <view class="ai-message__avatar">
+              <text>{{item.role === 'user' ? '👤' : '🤖'}}</text>
+            </view>
+            <view class="ai-message__bubble">
+              <text class="ai-message__text" user-select="true">{{item.content}}</text>
+              <text wx:if="{{item.model}}" class="ai-message__model">{{item.model}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 加载中 -->
+        <view wx:if="{{aiLoading}}" class="ai-typing">
+          <view class="ai-message__avatar">
+            <text>🤖</text>
+          </view>
+          <view class="ai-message__bubble ai-typing__bubble">
+            <view class="ai-typing__dots">
+              <view class="ai-typing__dot"></view>
+              <view class="ai-typing__dot"></view>
+              <view class="ai-typing__dot"></view>
+            </view>
+          </view>
+        </view>
+
+        <!-- 错误提示 -->
+        <view wx:if="{{aiError}}" class="loc-error">
+          <text class="loc-error__msg" style="margin-bottom: 0;">{{aiError}}</text>
+        </view>
+
+        <!-- 输入区 -->
+        <view class="ai-input-bar">
+          <input
+            class="ai-input"
+            placeholder="输入你的问题..."
+            value="{{aiInput}}"
+            bindinput="onAIInput"
+            confirm-type="send"
+            bindconfirm="onAISend"
+            disabled="{{aiLoading}}"
+          />
+          <view class="ai-send-btn {{aiLoading || !aiInput ? 'ai-send-btn--disabled' : ''}}" bindtap="onAISend">
+            <text>发送</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+</view>
